@@ -1,4 +1,4 @@
-import { FLEET, TYPES, PERIOD_LABEL, WHATSAPP, money, bestPrice } from './data.js';
+import { FLEET, TYPES, PERIOD_LABEL, WHATSAPP, money } from './data.js';
 
 const SILHOUETTES = {
   eco: 'M14 44h6a7 7 0 0 0 14 0h40a7 7 0 0 0 14 0h8c2 0 3-1 3-3v-7c0-3-2-5-5-6l-12-3-12-10c-2-2-4-2-7-2H40c-3 0-5 1-7 3l-9 10-8 2c-3 1-5 3-5 6v7c0 2 1 3 3 3Z',
@@ -15,7 +15,7 @@ const svgCar = (type) => `
 
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-');
 
-export function initUI() {
+export function initUI({ onPick } = {}) {
   const state = { type: 'all', period: 'day' };
   const fleetEl = document.getElementById('fleet');
   const filtersEl = document.getElementById('filters');
@@ -33,7 +33,7 @@ export function initUI() {
       <h3>${c.name}</h3>
       <p class="car__meta"><span>${c.trans}</span><span>${c.seats} puestos</span><span>KM libre</span></p>
       <p class="car__price"><strong data-price>${money(c.day)}</strong> <small data-per>${PERIOD_LABEL.day}</small></p>
-      <button class="btn btn--line btn--full" data-quote="${slug(c.name)}">Cotizar este carro</button>
+      <button class="btn btn--line btn--full" data-quote="${i}">Reservar este carro</button>
     </li>`).join('');
 
   const cards = [...fleetEl.children];
@@ -66,87 +66,9 @@ export function initUI() {
   });
   periodEl.dataset.active = 'day';
 
-  // ---------- Cotizador ----------
-  const form = document.getElementById('quoteForm');
-  const qCar = document.getElementById('qCar');
-  const qFrom = document.getElementById('qFrom');
-  const qTo = document.getElementById('qTo');
-  const qPlace = document.getElementById('qPlace');
-  const qName = document.getElementById('qName');
-  const qDays = document.getElementById('qDays');
-  const qTotal = document.getElementById('qTotal');
-  const qBreak = document.getElementById('qBreak');
-  const qError = document.getElementById('qError');
-
-  qCar.innerHTML = FLEET.map((c) => `<option value="${slug(c.name)}">${c.name} · ${money(c.day)}/día</option>`).join('');
-
-  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const today = new Date();
-  const plus = (n) => { const d = new Date(today); d.setDate(d.getDate() + n); return d; };
-  qFrom.min = iso(today);
-  qFrom.value = iso(plus(1));
-  qTo.value = iso(plus(4));
-  qTo.min = qFrom.value;
-
-  const carBySlug = (s) => FLEET.find((c) => slug(c.name) === s);
-  const daysBetween = () => {
-    const a = new Date(qFrom.value), b = new Date(qTo.value);
-    if (isNaN(a) || isNaN(b)) return 0;
-    return Math.round((b - a) / 86400000);
-  };
-
-  const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
-
-  const update = () => {
-    qTo.min = qFrom.value;
-    const days = daysBetween();
-    const car = carBySlug(qCar.value);
-    const best = bestPrice(car, days);
-    if (!best) {
-      qDays.textContent = '—';
-      qTotal.textContent = '$0';
-      qBreak.textContent = 'Elige fechas válidas para ver el valor estimado.';
-      return null;
-    }
-    const parts = [];
-    if (best.m) parts.push(plural(best.m, 'mes', 'meses'));
-    if (best.w) parts.push(plural(best.w, 'semana', 'semanas'));
-    if (best.d) parts.push(plural(best.d, 'día', 'días'));
-    qDays.textContent = plural(days, 'día', 'días');
-    qTotal.textContent = money(best.total);
-    qBreak.textContent = `Tarifa aplicada: ${parts.join(' + ')}. Valor estimado, sujeto a disponibilidad.`;
-    return { car, days, best, parts };
-  };
-
-  [qCar, qFrom, qTo].forEach((el) => el.addEventListener('input', update));
-  update();
-
   fleetEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-quote]');
-    if (!b) return;
-    qCar.value = b.dataset.quote;
-    update();
-    document.getElementById('cotizar').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    setTimeout(() => qName.focus({ preventScroll: true }), 700);
-  });
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    qError.textContent = '';
-    const r = update();
-    if (!r) { qError.textContent = 'La devolución debe ser después de la recogida.'; return; }
-    if (!qName.value.trim()) { qError.textContent = 'Escribe tu nombre para la reserva.'; qName.focus(); return; }
-    const fmt = (v) => new Date(v + 'T12:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
-    const msg = [
-      `Hola, soy ${qName.value.trim()}. Quiero reservar un carro:`,
-      `• Vehículo: ${r.car.name} (${r.car.trans})`,
-      `• Recogida: ${fmt(qFrom.value)}`,
-      `• Devolución: ${fmt(qTo.value)} (${plural(r.days, 'día', 'días')})`,
-      `• Entrega: ${qPlace.value}`,
-      `• Valor estimado: ${money(r.best.total)} (${r.parts.join(' + ')})`,
-      '¿Está disponible?',
-    ].join('\n');
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    if (b && onPick) onPick(+b.dataset.quote);
   });
 
   // Contacto
@@ -160,7 +82,7 @@ export function initUI() {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
     }, { rootMargin: '0px 0px -10% 0px' });
-    document.querySelectorAll('.car, .reqs li, .section__head, .quote__intro, .form, details, .contact > *').forEach((el) => {
+    document.querySelectorAll('.car, .reqs li, .section__head, details, .contact > *').forEach((el) => {
       el.classList.add('reveal');
       io.observe(el);
     });
