@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farallón Rent a Car · Alquiler de carros en Cali (demo)</title>
+  <meta name="description" content="Demo de portafolio: landing de una arrendadora de carros ficticia en Cali, con un carro 3D animado con el scroll." />
+  <meta name="theme-color" content="#020305" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/models/sedan.glb" as="fetch" crossorigin />
+</head>
+<body>
+  <a class="skip" href="#flota">Saltar a la flota</a>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#inicio" aria-label="Farallón Rent a Car, inicio">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 L12 9 L17 17 L21 12 L30 26 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9 L15 14" stroke="#D62929" stroke-width="2.2"/></svg>
+      <span>Farallón<small>Rent a Car</small></span>
+    </a>
+    <nav class="nav__links" aria-label="Secciones">
+      <a href="#flota">Flota</a>
+      <a href="#cotizar">Cotizar</a>
+      <a href="#requisitos">Requisitos</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+    <a class="btn btn--sm btn--red" href="#cotizar">Reservar</a>
+  </header>
+
+  <main>
+    <!-- ESCENA 3D CON SCROLL -->
+    <section class="stage" id="inicio" aria-label="Presentación">
+      <div class="stage__sticky">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="stage__grain" aria-hidden="true"></div>
+
+        <div class="loader" id="loader" aria-hidden="true">
+          <span class="loader__bar"><i id="loaderBar"></i></span>
+          <span class="loader__txt">Encendiendo motor</span>
+        </div>
+
+        <div class="beat beat--hero" data-beat="hero">
+          <p class="eyebrow">Alquiler de carros en Cali</p>
+          <h1>Rueda tranquilo.<br /><em>Nosotros ponemos el carro.</em></h1>
+          <p class="lead">16 vehículos recientes, kilometraje libre y entrega donde estés. Por día, semana o mes.</p>
+          <div class="cta-row">
+            <a class="btn btn--red" href="#cotizar">Cotizar ahora</a>
+            <a class="btn btn--ghost" href="#flota">Ver la flota</a>
+          </div>
+          <p class="scroll-hint"><span></span>Desliza</p>
+        </div>
+
+        <div class="beat beat--left" data-beat="km">
+          <p class="beat__num">01</p>
+          <h2>Kilometraje libre</h2>
+          <p>Ve a Buenaventura, al Eje Cafetero o da vueltas por el Peñón. No contamos kilómetros.</p>
+        </div>
+        <div class="beat beat--right" data-beat="247">
+          <p class="beat__num">02</p>
+          <h2>Servicio 24/7</h2>
+          <p>Reservas, entregas y asistencia en carretera a cualquier hora, todos los días.</p>
+        </div>
+        <div class="beat beat--left" data-beat="aero">
+          <p class="beat__num">03</p>
+          <h2>Te lo llevamos al aeropuerto</h2>
+          <p>Entrega y recogida en el Alfonso Bonilla Aragón, tu hotel o tu casa.</p>
+        </div>
+        <div class="beat beat--right beat--low" data-beat="exhaust">
+          <p class="eyebrow">Mantenimiento al día</p>
+          <h2>Listo cuando tú lo estés.</h2>
+        </div>
+        <div class="beat beat--center" data-beat="go">
+          <h2 class="huge">Arranca hoy.</h2>
+          <a class="btn btn--red" href="#flota">Elegir mi carro</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOTA -->
+    <section class="section" id="flota" aria-labelledby="flota-title">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow">La flota</p>
+          <h2 id="flota-title">Elige tu carro</h2>
+          <p class="muted">Todos con kilometraje libre, seguro todo riesgo y asistencia 24/7. Precios en pesos colombianos.</p>
+        </header>
+
+        <div class="fleet-tools">
+          <div class="chips" role="group" aria-label="Filtrar por tipo" id="filters"></div>
+          <div class="seg" role="radiogroup" aria-label="Tarifa" id="period">
+            <button role="radio" aria-checked="true" data-period="day">Día</button>
+            <button role="radio" aria-checked="false" data-period="week">Semana</button>
+            <button role="radio" aria-checked="false" data-period="month">Mes</button>
+          </div>
+        </div>
+
+        <ul class="fleet" id="fleet"></ul>
+      </div>
+    </section>
+
+    <!-- COTIZADOR -->
+    <section class="section section--quote" id="cotizar" aria-labelledby="cotizar-title">
+      <div class="wrap quote">
+        <div class="quote__intro">
+          <p class="eyebrow">Cotizador</p>
+          <h2 id="cotizar-title">Arma tu reserva en un minuto</h2>
+          <p class="muted">Calculamos la tarifa más baja entre día, semana y mes para las fechas que elijas. Al enviar se abre WhatsApp con el mensaje listo para confirmar.</p>
+          <ul class="ticks">
+            <li>Sin costos ocultos</li>
+            <li>Garantía con voucher de tarjeta de crédito</li>
+            <li>Pago con todas las tarjetas</li>
+          </ul>
+        </div>
+
+        <form class="card form" id="quoteForm" novalidate>
+          <label class="field field--full">
+            <span>Vehículo</span>
+            <select name="car" id="qCar" required></select>
+          </label>
+          <label class="field">
+            <span>Recogida</span>
+            <input type="date" name="from" id="qFrom" required />
+          </label>
+          <label class="field">
+            <span>Devolución</span>
+            <input type="date" name="to" id="qTo" required />
+          </label>
+          <label class="field field--full">
+            <span>Entrega</span>
+            <select name="place" id="qPlace">
+              <option>Aeropuerto Alfonso Bonilla Aragón</option>
+              <option>Domicilio u hotel en Cali</option>
+              <option>Oficina</option>
+            </select>
+          </label>
+          <label class="field field--full">
+            <span>Tu nombre</span>
+            <input type="text" name="name" id="qName" autocomplete="name" placeholder="Nombre y apellido" required />
+          </label>
+
+          <div class="estimate" aria-live="polite">
+            <div>
+              <span class="muted" id="qDays">—</span>
+              <strong id="qTotal">$0</strong>
+            </div>
+            <small class="muted" id="qBreak">Elige fechas para ver el valor estimado.</small>
+          </div>
+
+          <p class="form__error" id="qError" role="alert"></p>
+          <button class="btn btn--red btn--full" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+            Enviar por WhatsApp
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- REQUISITOS -->
+    <section class="section" id="requisitos" aria-labelledby="req-title">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow">Requisitos</p>
+          <h2 id="req-title">Lo que necesitas para alquilar</h2>
+        </header>
+        <ol class="reqs">
+          <li><b>Documento de identidad</b><span>Cédula, o pasaporte si eres extranjero.</span></li>
+          <li><b>Licencia de conducción</b><span>Vigente, colombiana, de tu país o internacional.</span></li>
+          <li><b>Tarjeta de crédito</b><span>Con cupo mínimo de $1.500.000 para la garantía con voucher. Varía según el vehículo.</span></li>
+          <li><b>Dirección y correo</b><span>Dirección de residencia o estadía y correo electrónico.</span></li>
+          <li><b>Referencias</b><span>Personales o familiares.</span></li>
+          <li><b>Itinerario del viaje</b><span>A dónde vas y por cuánto tiempo.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <header class="section__head">
+          <p class="eyebrow">Preguntas frecuentes</p>
+          <h2 id="faq-title">Antes de arrancar</h2>
+        </header>
+        <div class="faq__list">
+          <details>
+            <summary>¿Qué necesito para alquilar un carro en Cali?</summary>
+            <p>Tu cédula o pasaporte, una licencia de conducción vigente y una tarjeta de crédito para el depósito.</p>
+          </details>
+          <details>
+            <summary>¿Puedo alquilar si soy extranjero?</summary>
+            <p>Sí. Necesitas tu pasaporte, la licencia de tu país o una internacional y una tarjeta de crédito.</p>
+          </details>
+          <details>
+            <summary>¿Incluyen seguro?</summary>
+            <p>Sí. Todos los vehículos tienen los seguros obligatorios y seguro todo riesgo, con cobro de deducible si ocurre un evento.</p>
+          </details>
+          <details>
+            <summary>¿Y si tengo un imprevisto en la vía?</summary>
+            <p>Tienes asistencia en carretera 24/7 durante todo el alquiler.</p>
+          </details>
+          <details>
+            <summary>¿Me entregan el carro en el aeropuerto?</summary>
+            <p>Sí. Entregamos y recogemos en el aeropuerto, en tu hotel o en tu casa, a la hora que acordemos.</p>
+          </details>
+          <details>
+            <summary>¿Hay descuento por semana o por mes?</summary>
+            <p>Sí. La tarifa semanal y la mensual salen más baratas que pagar día a día. El cotizador elige la más baja para tus fechas.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="section section--contact" id="contacto" aria-labelledby="contacto-title">
+      <div class="wrap contact">
+        <div>
+          <p class="eyebrow">Contacto</p>
+          <h2 id="contacto-title">Escríbenos a cualquier hora</h2>
+          <p class="muted">Respondemos por WhatsApp las 24 horas. Si ya sabes qué carro quieres, usa el cotizador y llega con todo listo.</p>
+        </div>
+        <ul class="contact__list">
+          <li><span class="muted">WhatsApp</span><a id="waLink" href="#" target="_blank" rel="noopener">+57 300 000 0000</a></li>
+          <li><span class="muted">Horario</span><b>24 horas, 7 días</b></li>
+          <li><span class="muted">Ciudad</span><b>Cali, Valle del Cauca</b></li>
+          <li><span class="muted">Pagos</span><b>Todas las tarjetas</b></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p class="footer__demo"><b>Sitio de demostración.</b> Farallón Rent a Car es una marca ficticia creada para un portafolio de diseño y desarrollo web. No es una empresa real, no recibe reservas ni pagos y los datos de contacto son de ejemplo.</p>
+      <p class="footer__credit">Modelo 3D basado en <a href="https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875" target="_blank" rel="noopener">"Gourami - Luxury Saloon"</a> de <a href="https://sketchfab.com/ministephen" target="_blank" rel="noopener">Fishboe</a>, licencia <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cambios: separación en partes animables, sin emblemas ni textos, materiales ajustados y compresión Draco.</p>
+      <p class="muted">© <span id="year"></span> Demo de portafolio.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
