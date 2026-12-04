@@ -17,8 +17,9 @@ initUI();
 /* ---------- Scroll suave ---------- */
 let lenis = null;
 if (!reduced) {
-  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis = new Lenis({ duration: 1.0, smoothWheel: true, wheelMultiplier: 0.8 });
   lenis.on('scroll', ScrollTrigger.update);
+  window.__lenis = lenis;
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   document.querySelectorAll('a[href^="#"]').forEach((a) => {
@@ -125,6 +126,73 @@ async function boot() {
     onToggle: (self) => (self.isActive ? scene.start() : scene.stop()),
   });
   if (ScrollTrigger.isInViewport(stage)) scene.start();
+  setupSnap();
+}
+
+/* ---------- Asistencia de scroll ----------
+ * Cuando la persona deja de hacer scroll dentro de la escena, la página
+ * termina sola el movimiento hasta la siguiente toma (en la dirección en
+ * que iba), para que ninguna escena quede a medias sin importar la velocidad.
+ */
+// Puntos de reposo en el progreso de la escena (0..1)
+const STOPS = [0, 0.23, 0.385, 0.525, 0.665, 0.955, 1];
+
+function setupSnap() {
+  if (!lenis) return;
+  let timer = 0;
+  let dir = 1;
+  let snapping = false;
+
+  const stageRange = () => {
+    const top = stage.offsetTop;
+    return { top, len: stage.offsetHeight - innerHeight };
+  };
+
+  let startP = null; // dónde estaba la escena cuando empezó el gesto
+
+  const currentP = () => {
+    const { top, len } = stageRange();
+    return (lenis.scroll - top) / len;
+  };
+
+  const snap = () => {
+    const { top, len } = stageRange();
+    const p = currentP();
+    const from = startP ?? p;
+    startP = null;
+    if (p <= 0.002 || p >= 0.998) return; // fuera de la escena: scroll libre
+    if (STOPS.some((s) => Math.abs(s - p) < 0.006)) return; // ya está en una toma
+    // Siguiente toma desde donde empezó el gesto, para no saltarse ninguna.
+    const ahead = dir > 0 ? STOPS.filter((s) => s > from + 0.006) : STOPS.filter((s) => s < from - 0.006).reverse();
+    let goal = ahead[0] ?? (dir > 0 ? 1 : 0);
+    // Si el gesto fue muy largo (pasó más de dos tomas), quedarse en la más cercana en la dirección
+    const passed = ahead.filter((s) => (dir > 0 ? s < p : s > p)).length;
+    if (passed > 2) {
+      goal = dir > 0 ? (STOPS.find((s) => s >= p) ?? 1) : ([...STOPS].reverse().find((s) => s <= p) ?? 0);
+    }
+    const dist = Math.abs(goal - p) * len;
+    snapping = true;
+    lenis.scrollTo(top + goal * len, {
+      duration: Math.min(1.8, Math.max(0.7, dist / 800)),
+      easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+      onComplete: () => { snapping = false; },
+    });
+  };
+
+  lenis.on('scroll', (e) => {
+    if (e.direction) dir = e.direction;
+    if (snapping) return;
+    if (startP === null) {
+      // la posición de inicio del gesto: restar el primer paso
+      startP = currentP() - (e.velocity || 0) / stageRange().len;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(snap, 160);
+  });
+  // si la persona vuelve a mover la rueda o el dedo, se cancela la asistencia
+  const cancel = () => { snapping = false; };
+  window.addEventListener('wheel', cancel, { passive: true });
+  window.addEventListener('touchstart', cancel, { passive: true });
 }
 
 if (!reduced) setBeats(0);

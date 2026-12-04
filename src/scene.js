@@ -149,7 +149,10 @@ const FinishShader = {
 
 export async function createScene(canvas, { mobile = false, reduced = false, onProgress } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+  // Calidad adaptable: 2 alta, 1 media, 0 baja. Baja sola si los FPS caen.
+  let tier = mobile ? 1 : 2;
+  const DPR = [0.75, 1, 1.5];
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, DPR[tier]));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
@@ -168,7 +171,8 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   const key = new THREE.SpotLight(COLD, 520, 30, THREE.MathUtils.degToRad(19), 0.35, 1.6);
   key.map = stripeTexture();
   key.castShadow = true;
-  key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+  key.shadow.mapSize.set(tier === 2 ? 2048 : 1024, tier === 2 ? 2048 : 1024);
+  renderer.shadowMap.autoUpdate = false; // solo se recalcula cuando algo se mueve
   key.shadow.bias = -0.0002;
   key.shadow.normalBias = 0.02;
   key.shadow.camera.near = 2;
@@ -194,8 +198,8 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   let mirror = null;
   if (!mobile) {
     mirror = new Reflector(new THREE.PlaneGeometry(groundSize, groundSize), {
-      textureWidth: Math.floor(window.innerWidth * 0.5),
-      textureHeight: Math.floor(window.innerHeight * 0.5),
+      textureWidth: Math.floor(window.innerWidth * 0.33),
+      textureHeight: Math.floor(window.innerHeight * 0.33),
       color: 0x6a7380,
     });
     mirror.rotation.x = -Math.PI / 2;
@@ -274,9 +278,9 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   }
 
   /* ---------- Humo y niebla ---------- */
-  const smoke = new Smoke({ count: mobile ? 70 : 180, texture: noiseTexture(128, 3, true) });
+  const smoke = new Smoke({ count: mobile ? 50 : 110, texture: noiseTexture(128, 3, true) });
   scene.add(smoke.mesh);
-  const fogLayer = new Smoke({ count: mobile ? 10 : 22, texture: smoke.texture, ground: true });
+  const fogLayer = new Smoke({ count: mobile ? 6 : 12, texture: smoke.texture, ground: true });
   scene.add(fogLayer.mesh);
 
   /* ---------- Posproceso ---------- */
@@ -313,7 +317,7 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   window.addEventListener('resize', resize);
 
   function update(dt, time) {
-    progress += (target - progress) * (reduced ? 1 : Math.min(1, dt * 5));
+    progress += (target - progress) * (reduced ? 1 : Math.min(1, dt * 9));
     const p = progress;
     const k = sampleKeys(p);
 
@@ -393,6 +397,42 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
     tl.to(fx, { head: 1, duration: 0.5, ease: 'power3.out' }, 1.2);
   }
 
+  let shadowP = -1;
+
+  function applyTier(t) {
+    tier = t;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, DPR[tier]));
+    if (mirror) {
+      mirror.visible = tier === 2;
+      groundMat.transparent = tier === 2;
+      groundMat.opacity = tier === 2 ? 0.9 : 1;
+      groundMat.alphaMap = tier === 2 ? noise : null;
+      groundMat.needsUpdate = true;
+    }
+    bloom.enabled = tier > 0;
+    if (tier < 2 && key.shadow.mapSize.x > 1024) {
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.map?.dispose();
+      key.shadow.map = null;
+    }
+    resize();
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  // Mide el tiempo por cuadro y baja la calidad si no se sostienen ~45 FPS
+  let acc = 0, frames = 0, warm = 0, cooldown = 0;
+  function watchFps(dt) {
+    warm += dt;
+    if (warm < 1.2) return; // ignorar los primeros cuadros (compilación de shaders)
+    acc += dt; frames++;
+    cooldown -= dt;
+    if (frames >= 45) {
+      const avg = acc / frames;
+      if (avg > 1 / 45 && tier > 0 && cooldown <= 0) { applyTier(tier - 1); cooldown = 1.5; }
+      acc = 0; frames = 0;
+    }
+  }
+
   let running = false;
   let last = performance.now();
   const clock = { t: 0 };
@@ -402,7 +442,9 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
     last = now;
     clock.t += dt;
     update(dt, clock.t);
+    if (Math.abs(progress - shadowP) > 1e-5 || fx.intro < 1) { renderer.shadowMap.needsUpdate = true; shadowP = progress; }
     composer.render(dt);
+    watchFps(dt);
     requestAnimationFrame(frame);
   }
 
@@ -410,7 +452,8 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
     setProgress(p) { target = p; },
     start() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); },
     stop() { running = false; },
-    renderOnce() { update(0.016, clock.t); composer.render(0.016); },
+    renderOnce() { update(0.016, clock.t); renderer.shadowMap.needsUpdate = true; composer.render(0.016); },
+    get tier() { return tier; },
     intro,
     resize,
   };
