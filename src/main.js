@@ -99,6 +99,7 @@ async function boot() {
     loaderEl.remove();
     return;
   }
+  await scene.warmup();
   loaderEl.classList.add('done');
   setTimeout(() => loaderEl.remove(), 900);
   document.documentElement.classList.add('scene-ready');
@@ -112,6 +113,27 @@ async function boot() {
   }
 
   scene.intro(gsap);
+  if (new URLSearchParams(location.search).has('debug')) {
+    // Panel de diagnóstico: FPS, resolución y GPU
+    const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:6px 8px;font:11px/1.3 monospace;background:#000c;color:#9f9;border-radius:6px;pointer-events:none';
+    document.body.appendChild(box);
+    const gl = window.__dbg.renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'n/d';
+    let n = 0, t0 = performance.now(), worst = 0, prev = t0;
+    const stats = (window.__stats = {});
+    const tick = (now) => {
+      worst = Math.max(worst, now - prev); prev = now; n++;
+      if (now - t0 > 1000) {
+        Object.assign(stats, { fps: Math.round((n * 1000) / (now - t0)), worstMs: Math.round(worst), tier: scene.tier, dpr: window.__dbg.renderer.getPixelRatio(), size: `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`, gpu });
+        box.textContent = JSON.stringify(stats, null, 1);
+        n = 0; t0 = now; worst = 0;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
   ScrollTrigger.create({
     trigger: stage,
     start: 'top top',
@@ -187,7 +209,7 @@ function setupSnap() {
       startP = currentP() - (e.velocity || 0) / stageRange().len;
     }
     clearTimeout(timer);
-    timer = setTimeout(snap, 160);
+    timer = setTimeout(snap, 220);
   });
   // si la persona vuelve a mover la rueda o el dedo, se cancela la asistencia
   const cancel = () => { snapping = false; };

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Reflector } from 'three/addons/objects/Reflector.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -130,7 +129,7 @@ function makeBeam({ length, radius, color, stripes = 0, opacity = 0.2 }) {
 }
 
 const FinishShader = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.05 }, uVig: { value: 1.15 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.022 }, uVig: { value: 1.15 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse; uniform float uTime; uniform float uGrain; uniform float uVig; varying vec2 vUv;
@@ -150,8 +149,9 @@ const FinishShader = {
 export async function createScene(canvas, { mobile = false, reduced = false, onProgress } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
   // Calidad adaptable: 2 alta, 1 media, 0 baja. Baja sola si los FPS caen.
-  let tier = mobile ? 1 : 2;
-  const DPR = [0.75, 1, 1.5];
+  // Resolución adaptable: solo cambia la escala de píxeles (no recompila nada).
+  const DPR = mobile ? [0.85, 1, 1.25] : [0.9, 1, 1.25];
+  let tier = DPR.length - 1;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, DPR[tier]));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -171,7 +171,7 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   const key = new THREE.SpotLight(COLD, 520, 30, THREE.MathUtils.degToRad(19), 0.35, 1.6);
   key.map = stripeTexture();
   key.castShadow = true;
-  key.shadow.mapSize.set(tier === 2 ? 2048 : 1024, tier === 2 ? 2048 : 1024);
+  key.shadow.mapSize.set(1024, 1024);
   renderer.shadowMap.autoUpdate = false; // solo se recalcula cuando algo se mueve
   key.shadow.bias = -0.0002;
   key.shadow.normalBias = 0.02;
@@ -195,25 +195,11 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   const noise = noiseTexture(512, 6);
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   noise.repeat.set(10, 10);
-  let mirror = null;
-  if (!mobile) {
-    mirror = new Reflector(new THREE.PlaneGeometry(groundSize, groundSize), {
-      textureWidth: Math.floor(window.innerWidth * 0.33),
-      textureHeight: Math.floor(window.innerHeight * 0.33),
-      color: 0x6a7380,
-    });
-    mirror.rotation.x = -Math.PI / 2;
-    mirror.position.y = -0.002;
-    scene.add(mirror);
-  }
   const groundMat = new THREE.MeshStandardMaterial({
     color: 0x07080a,
-    roughness: 0.42,
+    roughness: 0.32,
     metalness: 0.2,
     roughnessMap: noise,
-    transparent: !!mirror,
-    opacity: mirror ? 0.9 : 1,
-    alphaMap: mirror ? noise : null,
     envMapIntensity: 0.6,
   });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(groundSize, groundSize), groundMat);
@@ -278,13 +264,15 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   }
 
   /* ---------- Humo y niebla ---------- */
-  const smoke = new Smoke({ count: mobile ? 50 : 110, texture: noiseTexture(128, 3, true) });
+  const smoke = new Smoke({ count: mobile ? 40 : 80, texture: noiseTexture(128, 3, true) });
   scene.add(smoke.mesh);
   const fogLayer = new Smoke({ count: mobile ? 6 : 12, texture: smoke.texture, ground: true });
   scene.add(fogLayer.mesh);
 
   /* ---------- Posproceso ---------- */
-  const composer = new EffectComposer(renderer);
+  // Antialias real (MSAA) en el render intermedio: bordes limpios sin subir la resolución
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: mobile ? 2 : 4 });
+  const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), mobile ? 0.35 : 0.42, 0.5, 0.92);
   composer.addPass(bloom);
@@ -309,6 +297,7 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -402,21 +391,7 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   function applyTier(t) {
     tier = t;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, DPR[tier]));
-    if (mirror) {
-      mirror.visible = tier === 2;
-      groundMat.transparent = tier === 2;
-      groundMat.opacity = tier === 2 ? 0.9 : 1;
-      groundMat.alphaMap = tier === 2 ? noise : null;
-      groundMat.needsUpdate = true;
-    }
-    bloom.enabled = tier > 0;
-    if (tier < 2 && key.shadow.mapSize.x > 1024) {
-      key.shadow.mapSize.set(1024, 1024);
-      key.shadow.map?.dispose();
-      key.shadow.map = null;
-    }
     resize();
-    renderer.shadowMap.needsUpdate = true;
   }
 
   // Mide el tiempo por cuadro y baja la calidad si no se sostienen ~45 FPS
@@ -428,7 +403,8 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
     cooldown -= dt;
     if (frames >= 45) {
       const avg = acc / frames;
-      if (avg > 1 / 45 && tier > 0 && cooldown <= 0) { applyTier(tier - 1); cooldown = 1.5; }
+      if (avg > 1 / 48 && tier > 0 && cooldown <= 0) { applyTier(tier - 1); cooldown = 2; }
+      else if (avg < 1 / 58 && tier < DPR.length - 1 && cooldown <= -6) { applyTier(tier + 1); cooldown = 2; }
       acc = 0; frames = 0;
     }
   }
@@ -448,10 +424,22 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
     requestAnimationFrame(frame);
   }
 
+  if (new URLSearchParams(location.search).has('debug')) {
+    window.__dbg = { renderer, scene, composer, bloom, finish, smoke, fogLayer, keyBeam, beams, key, ground, applyTier, update, camera,
+      bench(n = 30) { const t0 = performance.now(); for (let i = 0; i < n; i++) { const gl = renderer.getContext(); update(0.016, clock.t += 0.016); renderer.shadowMap.needsUpdate = true; composer.render(0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return (performance.now() - t0) / n; } };
+  }
+
   return {
     setProgress(p) { target = p; },
     start() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); },
     stop() { running = false; },
+    // Compila todos los shaders antes del primer cuadro para evitar tirones
+    async warmup() {
+      update(0.016, 0);
+      if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+      renderer.shadowMap.needsUpdate = true;
+      composer.render(0.016);
+    },
     renderOnce() { update(0.016, clock.t); renderer.shadowMap.needsUpdate = true; composer.render(0.016); },
     get tier() { return tier; },
     intro,

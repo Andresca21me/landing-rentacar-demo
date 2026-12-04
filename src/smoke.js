@@ -53,7 +53,7 @@ export class Smoke {
           mv.xy += q * iSize;
           vWY = iPos.y + (transpose(mat3(viewMatrix)) * vec3(q * iSize, 0.0)).y;
           float d = length(mv.xyz);
-          vFog = exp(-uFog*uFog*d*d);
+          vFog = exp(-uFog*uFog*d*d) * smoothstep(0.5, 1.8, d);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
@@ -93,7 +93,7 @@ export class Smoke {
       q.pos.copy(origin);
       q.vel.set((Math.random() - 0.5) * 0.25, 0.08 + Math.random() * 0.18, -(0.6 + Math.random() * 0.7) * (1 + go * 2.5));
       q.s0 = 0.12 + Math.random() * 0.1;
-      q.s1 = 1.1 + Math.random() * 1.0 + go * 1.2;
+      q.s1 = 0.9 + Math.random() * 0.8 + go * 1.0;
       q.rot = Math.random() * Math.PI * 2;
       q.rv = (Math.random() - 0.5) * 0.6;
       q.a = 0.22 + Math.random() * 0.2;
