@@ -68,7 +68,7 @@ p { margin: 0; }
 .btn--sm { --h: 40px; padding: 0 18px; font-size: 0.9rem; }
 .btn--red { background: var(--red); color: #fff; box-shadow: 0 10px 40px -12px rgba(214, 41, 41, 0.7); }
 .btn--red:hover { background: var(--red-2); }
-.btn--ghost { border-color: var(--line-2); background: rgba(10, 13, 18, 0.4); backdrop-filter: blur(8px); }
+.btn--ghost { border-color: var(--line-2); background: rgba(10, 13, 18, 0.55); }
 .btn--ghost:hover { border-color: var(--cold); }
 .btn--line { border-color: var(--line-2); background: transparent; }
 .btn--line:hover { border-color: var(--red); background: rgba(214, 41, 41, 0.08); }
@@ -79,10 +79,10 @@ p { margin: 0; }
   position: fixed; inset: 0 0 auto 0; z-index: 50; height: 72px;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   padding: 0 clamp(16px, 4vw, 48px);
-  transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+  transition: background 0.4s, border-color 0.4s;
   border-bottom: 1px solid transparent;
 }
-.nav--solid { background: rgba(2, 3, 5, 0.72); backdrop-filter: blur(14px) saturate(1.2); border-bottom-color: var(--line); }
+.nav--solid { background: rgba(2, 3, 5, 0.9); border-bottom-color: var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-stretch: 120%; letter-spacing: -0.01em; font-size: 1.1rem; }
 .brand__mark { width: 30px; height: 30px; color: var(--text); }
 .brand small { display: block; font-size: 0.62rem; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); font-stretch: 100%; margin-top: -2px; }
@@ -91,7 +91,7 @@ p { margin: 0; }
 .nav__links a:hover { color: var(--text); }
 
 /* ---------- Escena ---------- */
-.stage { position: relative; height: 720vh; }
+.stage { position: relative; height: 460vh; }
 .stage__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s; }
 .scene-ready #scene { opacity: 1; }
@@ -259,7 +259,7 @@ details p { color: var(--muted); padding: 0 40px 24px 0; max-width: 62ch; }
   body { font-size: 16px; }
   .nav { height: 62px; }
   .nav__links { display: none; }
-  .stage { height: 620vh; }
+  .stage { height: 400vh; }
   .beat--left, .beat--right { left: 20px; right: 20px; top: auto; bottom: 10vh; margin: 0; max-width: none; }
   .beat--hero { bottom: 7vh; right: 20px; }
   .beat--hero .lead { margin: 16px 0 22px; }

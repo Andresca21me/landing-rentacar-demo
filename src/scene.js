@@ -293,9 +293,11 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   const tmp = new THREE.Vector3();
   const lookV = new THREE.Vector3();
 
+  const size = { w: 1, h: 1 };
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
+    size.w = w; size.h = h;
     renderer.setSize(w, h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
@@ -306,7 +308,7 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
   window.addEventListener('resize', resize);
 
   function update(dt, time) {
-    progress += (target - progress) * (reduced ? 1 : Math.min(1, dt * 9));
+    progress = target; // el suavizado lo hace Lenis; sin segundo retraso
     const p = progress;
     const k = sampleKeys(p);
 
@@ -333,7 +335,7 @@ export async function createScene(canvas, { mobile = false, reduced = false, onP
 
     camera.position.copy(tmp);
     camera.fov = k.fov;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const { w, h } = size;
     if (aspect >= 1.25) camera.setViewOffset(w, h, -sampleShift(p) * w, 0, w, h);
     else camera.setViewOffset(w, h, -w * 0.1 * (1 - range(p, 0.1, 0.2)), h * 0.14 * (1 - range(p, 0.8, 0.9)), w, h);
     camera.updateProjectionMatrix();

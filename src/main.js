@@ -17,7 +17,7 @@ initUI();
 /* ---------- Scroll suave ---------- */
 let lenis = null;
 if (!reduced) {
-  lenis = new Lenis({ duration: 1.0, smoothWheel: true, wheelMultiplier: 0.8 });
+  lenis = new Lenis({ lerp: 0.12, smoothWheel: true, wheelMultiplier: 1 });
   lenis.on('scroll', ScrollTrigger.update);
   window.__lenis = lenis;
   gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -184,18 +184,16 @@ function setupSnap() {
     startP = null;
     if (p <= 0.002 || p >= 0.998) return; // fuera de la escena: scroll libre
     if (STOPS.some((s) => Math.abs(s - p) < 0.006)) return; // ya está en una toma
-    // Siguiente toma desde donde empezó el gesto, para no saltarse ninguna.
-    const ahead = dir > 0 ? STOPS.filter((s) => s > from + 0.006) : STOPS.filter((s) => s < from - 0.006).reverse();
-    let goal = ahead[0] ?? (dir > 0 ? 1 : 0);
-    // Si el gesto fue muy largo (pasó más de dos tomas), quedarse en la más cercana en la dirección
-    const passed = ahead.filter((s) => (dir > 0 ? s < p : s > p)).length;
-    if (passed > 2) {
-      goal = dir > 0 ? (STOPS.find((s) => s >= p) ?? 1) : ([...STOPS].reverse().find((s) => s <= p) ?? 0);
-    }
+    // Termina el movimiento en la siguiente toma en la dirección del scroll.
+    // Nunca devuelve a la persona, salvo que apenas se haya movido desde una toma.
+    let goal = dir > 0 ? (STOPS.find((s) => s > p) ?? 1) : ([...STOPS].reverse().find((s) => s < p) ?? 0);
+    const prev = dir > 0 ? ([...STOPS].reverse().find((s) => s <= p) ?? 0) : (STOPS.find((s) => s >= p) ?? 1);
+    if (Math.abs(prev - from) < 0.006 && Math.abs(p - prev) < 0.025) goal = prev;
     const dist = Math.abs(goal - p) * len;
+    if (window.__stats) console.log('snap', JSON.stringify({ from, p, dir, goal }));
     snapping = true;
     lenis.scrollTo(top + goal * len, {
-      duration: Math.min(1.8, Math.max(0.7, dist / 800)),
+      duration: Math.min(1.1, Math.max(0.45, dist / 1400)),
       easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
       onComplete: () => { snapping = false; },
     });
@@ -209,7 +207,7 @@ function setupSnap() {
       startP = currentP() - (e.velocity || 0) / stageRange().len;
     }
     clearTimeout(timer);
-    timer = setTimeout(snap, 220);
+    timer = setTimeout(snap, 150);
   });
   // si la persona vuelve a mover la rueda o el dedo, se cancela la asistencia
   const cancel = () => { snapping = false; };
