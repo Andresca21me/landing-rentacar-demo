@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initUI } from './ui.js';
+import { createSequence } from './sequence.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,12 +46,12 @@ ScrollTrigger.create({
 /* ---------- Textos de la escena (entran y salen con el scroll) ---------- */
 // [entra desde, entra hasta, sale desde, sale hasta] en progreso 0..1 de la escena
 const BEATS = {
-  hero: [-1, -1, 0.07, 0.13],
-  km: [0.15, 0.19, 0.27, 0.31],
-  247: [0.31, 0.35, 0.42, 0.46],
-  aero: [0.46, 0.5, 0.55, 0.58],
-  exhaust: [0.6, 0.63, 0.71, 0.74],
-  go: [0.88, 0.93, 2, 2],
+  hero: [-1, -1, 0.08, 0.15],
+  km: [0.22, 0.27, 0.34, 0.38],
+  247: [0.39, 0.43, 0.49, 0.52],
+  aero: [0.54, 0.58, 0.63, 0.66],
+  exhaust: [0.69, 0.72, 0.8, 0.83],
+  go: [0.9, 0.95, 2, 2],
 };
 const beatEls = [...document.querySelectorAll('[data-beat]')].map((el) => ({ el, r: BEATS[el.dataset.beat] }));
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
@@ -66,88 +67,66 @@ function setBeats(p) {
   });
 }
 
-/* ---------- Escena 3D ---------- */
+/* ---------- Secuencia del carro (render de Blender) ---------- */
 const canvas = document.getElementById('scene');
 const loaderEl = document.getElementById('loader');
 const loaderBar = document.getElementById('loaderBar');
 const stage = document.querySelector('.stage');
 
-function webglOK() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch { return false; }
+const FRAMES = 180;
+const portrait = matchMedia('(max-aspect-ratio: 1/1)').matches;
+const variant = mobile || portrait ? 'm' : 'd';
+
+// Encuadre por tramo en escritorio: [progreso, escala, centro x] para dejar sitio al texto
+const LAYOUT = [[0, 0.8, 0.66], [0.15, 0.8, 0.66], [0.22, 0.84, 0.62], [0.38, 0.84, 0.62], [0.43, 0.84, 0.38], [0.52, 0.84, 0.38],
+  [0.57, 0.84, 0.62], [0.66, 0.84, 0.62], [0.72, 1, 0.5], [1, 1, 0.5]];
+const sm = (t) => t * t * (3 - 2 * t);
+function layoutAt(p) {
+  for (let i = 0; i < LAYOUT.length - 1; i++) {
+    const [p0, s0, c0] = LAYOUT[i], [p1, s1, c1] = LAYOUT[i + 1];
+    if (p <= p1) { const t = sm(Math.min(1, Math.max(0, (p - p0) / (p1 - p0)))); return { scale: s0 + (s1 - s0) * t, cx: c0 + (c1 - c0) * t }; }
+  }
+  return { scale: 1, cx: 0.5 };
 }
 
-async function boot() {
-  if (!webglOK()) {
-    document.documentElement.classList.add('no-webgl');
-    loaderEl.remove();
-    return;
-  }
-  const { createScene } = await import('./scene.js');
-  let scene;
-  try {
-    scene = await createScene(canvas, {
-      mobile,
-      reduced,
-      onProgress: (f) => { loaderBar.style.transform = `scaleX(${f})`; },
-    });
-  } catch (err) {
-    console.error(err);
-    document.documentElement.classList.add('no-webgl');
-    loaderEl.remove();
-    return;
-  }
-  await scene.warmup();
-  loaderEl.classList.add('done');
-  setTimeout(() => loaderEl.remove(), 900);
-  document.documentElement.classList.add('scene-ready');
+function boot() {
+  const seq = createSequence(canvas, {
+    count: FRAMES,
+    portrait,
+    layout: innerWidth > 900 ? layoutAt : null,
+    src: (i) => `/seq/${variant}/f${String(i).padStart(3, '0')}.webp`,
+    onFirst: () => {
+      seq.drawNow();
+      document.documentElement.classList.add('scene-ready');
+    },
+    onProgress: (f) => {
+      loaderBar.style.transform = `scaleX(${Math.min(1, f * 4)})`;
+      if (f >= 0.12 && loaderEl.isConnected) {
+        loaderEl.classList.add('done');
+        setTimeout(() => loaderEl.remove(), 900);
+      }
+    },
+  });
 
   if (reduced) {
-    // Una sola imagen fija del carro, sin animación de scroll
-    scene.setProgress(0.02);
-    scene.renderOnce();
-    window.addEventListener('resize', () => { scene.resize(); scene.renderOnce(); });
+    seq.set(0);
+    window.addEventListener('resize', () => seq.drawNow());
     return;
   }
 
-  scene.intro(gsap);
-  if (new URLSearchParams(location.search).has('debug')) {
-    // Panel de diagnóstico: FPS, resolución y GPU
-    const box = document.createElement('pre');
-    box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:6px 8px;font:11px/1.3 monospace;background:#000c;color:#9f9;border-radius:6px;pointer-events:none';
-    document.body.appendChild(box);
-    const gl = window.__dbg.renderer.getContext();
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'n/d';
-    let n = 0, t0 = performance.now(), worst = 0, prev = t0;
-    const stats = (window.__stats = {});
-    const tick = (now) => {
-      worst = Math.max(worst, now - prev); prev = now; n++;
-      if (now - t0 > 1000) {
-        Object.assign(stats, { fps: Math.round((n * 1000) / (now - t0)), worstMs: Math.round(worst), tier: scene.tier, dpr: window.__dbg.renderer.getPixelRatio(), size: `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`, gpu });
-        box.textContent = JSON.stringify(stats, null, 1);
-        n = 0; t0 = now; worst = 0;
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
   ScrollTrigger.create({
     trigger: stage,
     start: 'top top',
     end: 'bottom bottom',
-    onUpdate: (self) => { scene.setProgress(self.progress); setBeats(self.progress); },
+    onUpdate: (self) => { seq.set(self.progress); setBeats(self.progress); },
   });
-  // Solo renderizar cuando la escena está a la vista
   ScrollTrigger.create({
     trigger: stage,
     start: 'top bottom',
     end: 'bottom top',
-    onToggle: (self) => (self.isActive ? scene.start() : scene.stop()),
+    onToggle: (self) => (self.isActive ? seq.start() : seq.stop()),
   });
-  if (ScrollTrigger.isInViewport(stage)) scene.start();
+  if (ScrollTrigger.isInViewport(stage)) seq.start();
   setupSnap();
 }
 
@@ -157,7 +136,7 @@ async function boot() {
  * que iba), para que ninguna escena quede a medias sin importar la velocidad.
  */
 // Puntos de reposo en el progreso de la escena (0..1)
-const STOPS = [0, 0.23, 0.385, 0.525, 0.665, 0.955, 1];
+const STOPS = [0, 0.307, 0.458, 0.603, 0.76, 0.97, 1];
 
 function setupSnap() {
   if (!lenis) return;
@@ -190,7 +169,6 @@ function setupSnap() {
     const prev = dir > 0 ? ([...STOPS].reverse().find((s) => s <= p) ?? 0) : (STOPS.find((s) => s >= p) ?? 1);
     if (Math.abs(prev - from) < 0.006 && Math.abs(p - prev) < 0.025) goal = prev;
     const dist = Math.abs(goal - p) * len;
-    if (window.__stats) console.log('snap', JSON.stringify({ from, p, dir, goal }));
     snapping = true;
     lenis.scrollTo(top + goal * len, {
       duration: Math.min(1.1, Math.max(0.45, dist / 1400)),
