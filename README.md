@@ -1,14 +1,15 @@
 # Farallón Rent a Car · landing demo
 
-Landing de demostración para portafolio: una arrendadora de carros **ficticia** en Cali, con un sedán 3D que se anima con el scroll (sale de la oscuridad, la cámara lo rodea mostrando los beneficios, se acerca al exosto con humo y el carro arranca y sale de cuadro). Después vienen la flota con filtros y tarifa día/semana/mes, un cotizador que abre WhatsApp con el mensaje listo, requisitos, preguntas frecuentes y contacto.
+Landing de demostración para portafolio: una arrendadora de carros **ficticia** en Cali donde **la reserva es la página**. La primera pantalla es un cotizador de tres pasos (fechas, carro, entrega) montado sobre tomas fijas de un sedán renderizado en Blender: al elegir fechas se encienden los faros, cada paso cambia la toma y al reservar el carro se va y se abre WhatsApp con el mensaje listo. Después vienen la flota con filtros y tarifa día/semana/mes, requisitos, preguntas frecuentes y contacto.
 
 > Sitio de demostración. La marca, el número de WhatsApp y los datos de contacto son de ejemplo.
 
 ## Stack
 
-- [Vite](https://vite.dev) (sitio estático, sin framework)
-- [Three.js](https://threejs.org): GLTF + Draco, foco con rejilla (`SpotLight.map`), piso con reflejo, humo con partículas instanciadas, bloom, viñeta y grano
-- [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) + [Lenis](https://lenis.darkroom.engineering) para el scroll
+- [Vite](https://vite.dev) (sitio estático, sin framework ni librerías de animación)
+- Tomas del carro renderizadas en Blender (Cycles) y exportadas a WebP; la marca gigante pasa detrás del carro gracias a un recorte con canal alfa (`public/stage/*-car.webp`)
+- Transiciones con CSS de duración fija (fundidos, parpadeo de faros, salida del carro)
+- Tipografía: Antonio (títulos), Instrument Serif itálica (acentos), Schibsted Grotesk (texto) y JetBrains Mono (etiquetas), servidas con Fontsource
 
 ## Desarrollo
 
@@ -29,25 +30,21 @@ npm run preview
 
 El repo trae `render.yaml` (Blueprint). En Render: **New → Blueprint**, elige este repositorio y confirma. Crea un *Static Site* que ejecuta `npm ci && npm run build` y publica `dist/`. Si prefieres crearlo a mano: *New → Static Site*, build command `npm ci && npm run build`, publish directory `dist`.
 
-## Rendimiento y accesibilidad
+## Accesibilidad
 
-- En móvil: sin reflejo del piso, menos partículas, sombras a 1024 px y resolución limitada.
-- Con `prefers-reduced-motion`: sin scroll suave ni animación; se muestra una sola imagen fija del carro y los textos apilados.
-- Sin WebGL: la página funciona igual con un fondo estático.
-- La escena deja de renderizar cuando sale de la pantalla.
+- Con `prefers-reduced-motion`: sin parpadeo, sin deriva de cámara y sin animaciones de entrada.
+- El cotizador es un formulario normal: se puede recorrer con teclado y los pasos se marcan con `aria-current`.
 
 ## Estructura
 
 ```
 index.html          contenido y secciones
-src/main.js         scroll, textos de la escena, arranque
-src/scene.js        escena 3D y guion de cámara (KEYS)
-src/smoke.js        humo y niebla a ras de piso
-src/textures.js     rejilla del foco y ruido procedural
-src/ui.js           flota, filtros, cotizador y WhatsApp
+src/main.js         fuentes y arranque
+src/booking.js      cotizador de 3 pasos y mensaje de WhatsApp
+src/ui.js           flota, filtros, tarifa y contacto
 src/data.js         vehículos y tarifas
-public/models/      sedan.glb (Draco + WebP)
-public/draco/       decodificador Draco
+src/style.css       estilos
+public/stage/       tomas del carro (front-off, front, side, rear, exit) y recortes del carro
 ```
 
 ## Créditos

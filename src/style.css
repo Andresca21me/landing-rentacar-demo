@@ -11,10 +11,10 @@
   --red: #d62929;
   --red-2: #ef3b3b;
   --radius: 4px;
-  /* tipografía: A industrial (por defecto), B editorial, C ancha */
-  --display: 'Big Shoulders Display Variable', 'Archivo Variable', sans-serif; --dw: 900; --ds: 100%; --dtrack: 0;
-  --font: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* tipografía: Antonio (títulos) + Instrument Serif itálica (acentos) + Schibsted Grotesk (texto) + JetBrains Mono (etiquetas) */
+  --display: 'Antonio Variable', 'Arial Narrow', sans-serif; --dw: 700; --ds: 100%; --dtrack: -0.01em;
+  --font: 'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --serif: 'Instrument Serif', Georgia, serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
@@ -138,7 +138,7 @@ p { margin: 0; }
 .stage__word, .stage__slash { transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
 .stage__word {
   position: absolute; left: 36cqw; top: 13.5cqh; margin: 0; pointer-events: none; padding-top: 0.2em; transform: translateY(-0.2em);
-  font-family: var(--display); font-size: var(--word, 15.5cqw); line-height: 0.8; font-weight: var(--dw); font-stretch: var(--ds); text-transform: uppercase; letter-spacing: var(--dtrack); white-space: nowrap;
+  font-family: var(--display); font-size: var(--word, 16.5cqw); line-height: 0.8; font-weight: var(--dw); font-stretch: var(--ds); text-transform: uppercase; letter-spacing: var(--dtrack); white-space: nowrap;
   background: linear-gradient(180deg, #eef2f6 20%, #c9d1da 58%, #3a424c 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .stage__slash {
@@ -222,10 +222,10 @@ p { margin: 0; }
 @media (max-width: 860px) {
   .stage { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 16px; padding: 78px 16px 18px; }
   .stage__bg { inset: -48px 0 auto 0; height: 52svh; --px: 0.76; background: none; }
-  .stage__word { left: 39cqw; top: 24cqh; font-size: var(--word-m, 12.4cqw); }
+  .stage__word { left: 39cqw; top: 24cqh; font-size: var(--word-m, 13.2cqw); }
   .stage__slash { left: 62cqw; }
   .stage__shade { background: linear-gradient(180deg, rgba(2, 3, 5, 0.6) 0%, transparent 24%, transparent 62%, var(--bg) 100%); }
-  .stage__copy { position: static; max-width: none; }
+  .stage__copy { position: static; max-width: none; align-self: stretch; }
   .stage__copy .eyebrow { display: none; }
   .stage__copy h1 { font-size: clamp(1.9rem, 8vw, 2.6rem); }
   .stage:not([data-step='1']) .stage__copy { display: none; }
@@ -366,28 +366,7 @@ details p { color: var(--muted); padding: 0 40px 24px 0; max-width: 62ch; }
   .reqs li { border-right: 0 !important; padding-left: 0 !important; }
 }
 
-/* ---------- Variantes tipográficas del boceto ---------- */
-html[data-type='b'] {
-  --word: 16.5cqw; --word-m: 13.2cqw;
-  --display: 'Antonio Variable', sans-serif; --dw: 700; --dtrack: -0.01em;
-  --font: 'Schibsted Grotesk Variable', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
-}
-html[data-type='b'] h1 em, html[data-type='b'] h2 em, html[data-type='b'] .step legend em {
-  font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.01em; font-size: 1.06em; line-height: 0.95;
-}
-html[data-type='b'] h1 em { color: #c5ceda; }
-html[data-type='c'] {
-  --word: 8.6cqw; --word-m: 6.9cqw; --fword: 15vw;
-  --display: 'Unbounded Variable', sans-serif; --dw: 700; --dtrack: -0.02em;
-  --font: 'Familjen Grotesk Variable', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
-}
-html[data-type='c'] h1 { font-size: clamp(1.7rem, min(2.9vw, 5vh), 2.9rem); line-height: 1.02; }
-html[data-type='c'] h2 { font-size: clamp(2rem, 4.4vw, 3.9rem); line-height: 1; }
-html[data-type='c'] .step legend { font-size: 1.35rem; }
-html[data-type='c'] .car h3, html[data-type='c'] .reqs b { font-size: 1.15rem; }
-html[data-type='c'] .stats b { font-size: clamp(1.6rem, 2.4vw, 2.3rem); }
-html[data-type='c'] .summary strong, html[data-type='c'] .car__price strong { font-size: 1.45rem; }
-html[data-type='c'] .brand { font-size: 1rem; }
-html[data-type='c'] .stage__word { top: 21cqh; }
-html[data-type='b'] .stage__copy h1 em { font-size: 0.9em; }
-html[data-type='c'] .stage__copy { max-width: 540px; }
+/* acentos en itálica serif dentro de los títulos */
+h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.01em; font-size: 1.06em; line-height: 0.95; }
+h1 em { color: #c5ceda; }
+.stage__copy h1 em { font-size: 0.9em; }
