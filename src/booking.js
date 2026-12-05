@@ -69,6 +69,8 @@ export function initBooking() {
   });
 
   // ---- Navegación entre pasos ----
+  const mobile = matchMedia('(max-width: 860px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function go(step) {
     if (step > 1 && days() <= 0) step = 1;
     if (step >= 2 && !state.car) state.car = FLEET.find((c) => c.type === state.type);
@@ -77,6 +79,10 @@ export function initBooking() {
     stage.dataset.step = step;
     $$('.step', form).forEach((p) => { p.hidden = +p.dataset.panel !== step; });
     render();
+    // en celular la toma queda arriba del panel: al cambiar de paso, subir para verla
+    if (mobile.matches && stage.getBoundingClientRect().top < -8) {
+      window.scrollTo({ top: stage.offsetTop, behavior: reduced.matches ? 'auto' : 'smooth' });
+    }
   }
   form.addEventListener('click', (e) => {
     const g = e.target.closest('[data-go]');
