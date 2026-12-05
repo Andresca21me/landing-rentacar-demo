@@ -5,16 +5,14 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-/**
- * La reserva es la página: tres pasos sobre el carro. Cada paso cambia la toma
- * (frente, lateral, trasera) con una transición de duración fija.
- */
-export function initBooking({ onStep } = {}) {
-  const stage = $('#inicio');
+/** Cotizador de tres pasos: fechas, carro y entrega. Arma el mensaje de WhatsApp. */
+export function initBooking() {
+  const stage = $('#reserva');
   const form = $('#booking');
   const qFrom = $('#qFrom'), qTo = $('#qTo'), qName = $('#qName'), qError = $('#qError');
   const sumText = $('#sumText'), sumTotal = $('#sumTotal');
-  const state = { step: 1, type: 'sedan', car: null, place: 'Aeropuerto Alfonso Bonilla Aragón' };
+  const state = { step: 1, type: 'sedan', car: null, place: 'Aeropuerto Alfonso Bonilla Aragón', dest: null };
+  const pill = $('#planPill'), pillText = $('#planPillText');
 
   // ---- Fechas ----
   const today = new Date();
@@ -27,18 +25,14 @@ export function initBooking({ onStep } = {}) {
     return isNaN(a) || isNaN(b) ? 0 : Math.round((b - a) / 86400000);
   };
 
-  const lightsOn = () => { stage.dataset.lights = 'on'; };
-
   $('#quick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-days]');
     if (!b) return;
     qTo.value = iso(plus(new Date(qFrom.value + 'T12:00'), +b.dataset.days));
-    lightsOn();
     render();
   });
   [qFrom, qTo].forEach((el) => el.addEventListener('input', () => {
     qTo.min = qFrom.value;
-    lightsOn();
     render();
   }));
 
@@ -69,21 +63,12 @@ export function initBooking({ onStep } = {}) {
   });
 
   // ---- Navegación entre pasos ----
-  const mobile = matchMedia('(max-width: 860px)');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function go(step) {
     if (step > 1 && days() <= 0) step = 1;
     if (step >= 2 && !state.car) state.car = FLEET.find((c) => c.type === state.type);
-    if (step > 1) lightsOn();
     state.step = step;
-    stage.dataset.step = step;
-    if (onStep) onStep(step);
     $$('.step', form).forEach((p) => { p.hidden = +p.dataset.panel !== step; });
     render();
-    // en celular la toma queda arriba del panel: al cambiar de paso, subir para verla
-    if (mobile.matches && stage.getBoundingClientRect().top < -8) {
-      window.scrollTo({ top: stage.offsetTop, behavior: reduced.matches ? 'auto' : 'smooth' });
-    }
   }
   form.addEventListener('click', (e) => {
     const g = e.target.closest('[data-go]');
@@ -141,24 +126,43 @@ export function initBooking({ onStep } = {}) {
       `• Recogida: ${fmt(qFrom.value)}`,
       `• Devolución: ${fmt(qTo.value)} (${plural(q.d, 'día', 'días')})`,
       `• Entrega: ${state.place}`,
+      ...(state.dest ? [`• Plan: viaje a ${state.dest}`] : []),
       `• Valor estimado: ${money(q.best.total)} (${q.parts.join(' + ')})`,
       '¿Está disponible?',
     ].join('\n');
     $('#doneTitle').textContent = `Listo, ${qName.value.trim().split(' ')[0]}.`;
-    go(4); // el carro arranca y sale de cuadro
+    go(4);
     const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
     setTimeout(() => window.open(url, '_blank', 'noopener'), 1400);
   });
 
   go(1);
 
-  // Para la sección de flota: elegir un carro desde una tarjeta
+  const show = () => stage.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const setDest = (dest) => {
+    state.dest = dest || null;
+    pill.hidden = !state.dest;
+    pillText.textContent = state.dest ? `Viaje a ${state.dest}` : '';
+  };
+  $('#planPillClear').addEventListener('click', () => setDest(null));
+
   return {
+    // Desde la sección de flota: elegir un carro en una tarjeta
     pick(index) {
       state.car = FLEET[index];
       state.type = state.car.type;
       go(2);
-      stage.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      show();
+    },
+    // Desde la portada: plan sugerido para un destino (días, tipo de carro)
+    plan({ days: n, type, dest }) {
+      const from = new Date(qFrom.value + 'T12:00');
+      qTo.value = iso(plus(isNaN(from) ? plus(today, 1) : from, n));
+      state.type = type;
+      state.car = FLEET.filter((c) => c.type === type).sort((a, b) => a.day - b.day)[0];
+      setDest(dest);
+      go(2);
+      show();
     },
   };
 }

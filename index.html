@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Farallón Rent a Car · Alquiler de carros en Cali (demo)</title>
-  <meta name="description" content="Demo de portafolio: landing de una arrendadora de carros ficticia en Cali, donde el carro es el escenario de la reserva." />
-  <meta name="theme-color" content="#f5f2ec" />
+  <meta name="description" content="Demo de portafolio: landing de una arrendadora de carros ficticia en Cali, donde eliges el destino y el carro rueda por el paisaje de la ruta." />
+  <meta name="theme-color" content="#bcd8f5" />
   <meta name="robots" content="noindex" />
-  <link rel="preload" as="image" href="/car/azul/00.webp" />
+  <link rel="preload" as="image" href="/drive/body.webp" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
@@ -15,111 +15,140 @@
 
   <header class="nav" id="nav">
     <a class="brand" href="#inicio" aria-label="Farallón Rent a Car, inicio">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 L12 9 L17 17 L21 12 L30 26 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9 L15 14" stroke="#D62929" stroke-width="2.2"/></svg>
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 L12 9 L17 17 L21 12 L30 26 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9 L15 14" stroke="#1f5fd1" stroke-width="2.2"/></svg>
       <span>Farallón<small>Rent a Car</small></span>
     </a>
     <nav class="nav__links" aria-label="Secciones">
       <a href="#flota">Flota</a>
-            <a href="#requisitos">Requisitos</a>
+      <a href="#requisitos">Requisitos</a>
       <a href="#faq">Preguntas</a>
     </nav>
-    <a class="btn btn--sm btn--red" href="#inicio">Reservar</a>
+    <a class="btn btn--sm btn--main" href="#reserva">Reservar</a>
   </header>
 
   <main>
-    <!-- RESERVA: el carro es el escenario del cotizador -->
-    <section class="stage" id="inicio" aria-label="Reserva tu carro" data-step="1" data-lights="off">
-      <div class="stage__copy">
+    <!-- PORTADA: eliges a dónde vas y el carro rueda por ese paisaje -->
+    <section class="trip" id="inicio" aria-label="Elige tu destino" data-dest="cali">
+      <div class="scene" id="scene" aria-hidden="true">
+        <div class="scene__sets" id="sceneSets"></div>
+        <div class="road"><i class="road__dash"></i></div>
+        <div class="streaks"><i></i><i></i><i></i></div>
+        <div class="ride" id="ride">
+          <div class="ride__shadow"></div>
+          <div class="ride__in">
+            <img class="ride__body" src="/drive/body.webp" alt="" width="1200" height="330" draggable="false" />
+            <i class="wheel wheel--r"></i><i class="wheel wheel--f"></i>
+            <i class="ride__light"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="trip__copy">
         <p class="kicker"><span>Alquiler de carros</span><span>Cali, Colombia</span></p>
-        <h1>Rueda tranquilo.<br /><em>Nosotros ponemos el carro.</em></h1>
-        <ul class="trust" aria-label="Incluido en todos los alquileres">
-          <li>Seguro todo riesgo</li>
-          <li>Asistencia 24/7</li>
-          <li>Kilometraje libre</li>
-        </ul>
+        <h1>¿A dónde <em>vas?</em></h1>
+        <p class="trip__sub">Elige un destino y te armamos el plan: carro, días y precio. Todos con kilometraje libre.</p>
+        <div class="dests" id="dests" role="radiogroup" aria-label="Destino"></div>
       </div>
 
-      <div class="viewer" id="viewer">
-        <p class="viewer__word" aria-hidden="true">Farallón</p>
-        <svg class="viewer__ridge" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 220V168l70-22 46 10 64-48 38 20 58-66 34 24 46-52 40 34 52-30 58 52 50-18 66 44 70-14 84 32 74-10 50 16v86Z" />
-        </svg>
-        <div class="viewer__stage" id="viewerStage" tabindex="0" role="img" aria-label="Sedán de muestra. Arrástralo o usa las flechas del teclado para girarlo.">
-          <img id="carImg" src="/car/azul/00.webp" alt="" width="1100" height="415" draggable="false" />
-        </div>
-        <div class="viewer__ui">
-          <div class="swatches" role="radiogroup" aria-label="Color del carro" id="swatches">
-            <button type="button" role="radio" aria-checked="true" data-color="azul" style="--c: #243a54" aria-label="Azul"></button>
-            <button type="button" role="radio" aria-checked="false" data-color="rojo" style="--c: #c42024" aria-label="Rojo"></button>
-            <button type="button" role="radio" aria-checked="false" data-color="blanco" style="--c: #ecece8" aria-label="Blanco"></button>
-            <button type="button" role="radio" aria-checked="false" data-color="plata" style="--c: #a7abb0" aria-label="Plata"></button>
-            <span class="swatches__name" id="swatchName">Azul</span>
+      <aside class="tripcard" id="tripCard" aria-live="polite" aria-label="Plan sugerido">
+        <header>
+          <p class="tripcard__tag" id="tripTag"></p>
+          <h2 class="tripcard__name" id="tripName"></h2>
+          <p class="tripcard__line" id="tripLine"></p>
+        </header>
+        <dl class="facts">
+          <div><dt>Distancia</dt><dd><b id="tripKm"></b> <small id="tripKmUnit"></small></dd></div>
+          <div><dt>Tiempo</dt><dd><b id="tripTime"></b></dd></div>
+          <div><dt>Vía</dt><dd><b id="tripRoad"></b></dd></div>
+        </dl>
+        <ol class="route" id="tripRoute" aria-label="Paradas"></ol>
+        <div class="plan">
+          <p class="plan__rec"><span>Te recomendamos</span><span id="tripRec"></span></p>
+          <div class="plan__row">
+            <div class="stepper" aria-label="Días de alquiler"><button type="button" data-days="-1" aria-label="Un día menos">−</button><output id="tripDays">3</output><button type="button" data-days="1" aria-label="Un día más">+</button></div>
+            <p class="plan__price"><strong id="tripPrice"></strong><small id="tripNote"></small></p>
           </div>
-          <p class="viewer__hint"><i aria-hidden="true">⟲</i> Arrastra para girarlo</p>
+          <button type="button" class="btn btn--main btn--full" id="tripGo">Reservar este viaje <i aria-hidden="true">→</i></button>
         </div>
+      </aside>
+    </section>
+
+    <!-- RESERVA -->
+    <section class="section reserva" id="reserva" aria-labelledby="reserva-title">
+      <div class="wrap reserva__grid">
+        <div class="reserva__copy">
+          <p class="eyebrow"><b>01</b>Reserva</p>
+          <h2 id="reserva-title">Listo en <em>tres pasos</em></h2>
+          <p class="muted">Fechas, carro y dónde lo recibes. Ves el valor antes de escribirnos.</p>
+          <p class="planpill" id="planPill" hidden><span>Tu plan</span><b id="planPillText"></b><button type="button" id="planPillClear" aria-label="Quitar el plan">×</button></p>
+          <ul class="trust" aria-label="Incluido en todos los alquileres">
+            <li>Seguro todo riesgo</li>
+            <li>Asistencia 24/7</li>
+            <li>Kilometraje libre</li>
+          </ul>
+          <ul class="stats" aria-label="En cifras">
+            <li><b>16</b><span>carros en flota</span></li>
+            <li><b>24/7</b><span>asistencia en vía</span></li>
+            <li><b>0</b><span>límite de kilómetros</span></li>
+          </ul>
+        </div>
+
+        <form class="panel" id="booking" novalidate>
+          <ol class="steps" aria-label="Pasos de la reserva">
+            <li><button type="button" data-go="1"><b>01</b>Fechas</button></li>
+            <li><button type="button" data-go="2"><b>02</b>Carro</button></li>
+            <li><button type="button" data-go="3"><b>03</b>Entrega</button></li>
+          </ol>
+
+          <fieldset class="step" data-panel="1">
+            <legend>¿Cuándo lo necesitas?</legend>
+            <div class="quick" id="quick">
+              <button type="button" class="chip" data-days="3">Fin de semana</button>
+              <button type="button" class="chip" data-days="7">Una semana</button>
+              <button type="button" class="chip" data-days="30">Un mes</button>
+            </div>
+            <div class="row2">
+              <label class="field"><span>Recogida</span><input type="date" id="qFrom" required /></label>
+              <label class="field"><span>Devolución</span><input type="date" id="qTo" required /></label>
+            </div>
+            <button type="button" class="btn btn--main btn--full" data-next>Continuar <i aria-hidden="true">→</i></button>
+          </fieldset>
+
+          <fieldset class="step" data-panel="2" hidden>
+            <legend>¿Qué carro quieres?</legend>
+            <div class="chips" role="group" aria-label="Tipo de carro" id="bTypes"></div>
+            <ul class="picks" id="bCars"></ul>
+            <button type="button" class="btn btn--main btn--full" data-next>Continuar <i aria-hidden="true">→</i></button>
+          </fieldset>
+
+          <fieldset class="step" data-panel="3" hidden>
+            <legend>¿Dónde lo recibes?</legend>
+            <div class="places" id="bPlaces">
+              <button type="button" class="place" data-place="Aeropuerto Alfonso Bonilla Aragón" aria-pressed="true"><b>Aeropuerto</b><span>Alfonso Bonilla Aragón</span></button>
+              <button type="button" class="place" data-place="Domicilio u hotel en Cali" aria-pressed="false"><b>Donde estés</b><span>Casa u hotel en Cali</span></button>
+              <button type="button" class="place" data-place="Oficina" aria-pressed="false"><b>Oficina</b><span>Pasas por él</span></button>
+            </div>
+            <label class="field"><span>Tu nombre</span><input type="text" id="qName" autocomplete="name" placeholder="Nombre y apellido" required /></label>
+            <p class="form__error" id="qError" role="alert"></p>
+            <button type="submit" class="btn btn--main btn--full">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+              Reservar por WhatsApp
+            </button>
+          </fieldset>
+
+          <div class="step done" data-panel="4" hidden>
+            <p class="eyebrow">Reserva enviada</p>
+            <h2 id="doneTitle">Listo.</h2>
+            <p class="muted">Abrimos WhatsApp con tu mensaje armado. Solo falta enviarlo para confirmar disponibilidad.</p>
+            <button type="button" class="btn btn--line btn--full" data-go="1">Hacer otra cotización</button>
+          </div>
+
+          <div class="summary" aria-live="polite">
+            <span id="sumText">Elige tus fechas</span>
+            <strong id="sumTotal"></strong>
+          </div>
+        </form>
       </div>
-
-      <form class="panel" id="booking" novalidate>
-        <ol class="steps" aria-label="Pasos de la reserva">
-          <li><button type="button" data-go="1"><b>01</b>Fechas</button></li>
-          <li><button type="button" data-go="2"><b>02</b>Carro</button></li>
-          <li><button type="button" data-go="3"><b>03</b>Entrega</button></li>
-        </ol>
-
-        <fieldset class="step" data-panel="1">
-          <legend>¿Cuándo lo necesitas?</legend>
-          <div class="quick" id="quick">
-            <button type="button" class="chip" data-days="3">Fin de semana</button>
-            <button type="button" class="chip" data-days="7">Una semana</button>
-            <button type="button" class="chip" data-days="30">Un mes</button>
-          </div>
-          <div class="row2">
-            <label class="field"><span>Recogida</span><input type="date" id="qFrom" required /></label>
-            <label class="field"><span>Devolución</span><input type="date" id="qTo" required /></label>
-          </div>
-          <button type="button" class="btn btn--red btn--full" data-next>Continuar <i aria-hidden="true">→</i></button>
-        </fieldset>
-
-        <fieldset class="step" data-panel="2" hidden>
-          <legend>¿Qué carro quieres?</legend>
-          <div class="chips" role="group" aria-label="Tipo de carro" id="bTypes"></div>
-          <ul class="picks" id="bCars"></ul>
-          <button type="button" class="btn btn--red btn--full" data-next>Continuar <i aria-hidden="true">→</i></button>
-        </fieldset>
-
-        <fieldset class="step" data-panel="3" hidden>
-          <legend>¿Dónde lo recibes?</legend>
-          <div class="places" id="bPlaces">
-            <button type="button" class="place" data-place="Aeropuerto Alfonso Bonilla Aragón" aria-pressed="true"><b>Aeropuerto</b><span>Alfonso Bonilla Aragón</span></button>
-            <button type="button" class="place" data-place="Domicilio u hotel en Cali" aria-pressed="false"><b>Donde estés</b><span>Casa u hotel en Cali</span></button>
-            <button type="button" class="place" data-place="Oficina" aria-pressed="false"><b>Oficina</b><span>Pasas por él</span></button>
-          </div>
-          <label class="field"><span>Tu nombre</span><input type="text" id="qName" autocomplete="name" placeholder="Nombre y apellido" required /></label>
-          <p class="form__error" id="qError" role="alert"></p>
-          <button type="submit" class="btn btn--red btn--full">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
-            Reservar por WhatsApp
-          </button>
-        </fieldset>
-
-        <div class="step done" data-panel="4" hidden>
-          <p class="eyebrow">Reserva enviada</p>
-          <h2 id="doneTitle">Listo.</h2>
-          <p class="muted">Abrimos WhatsApp con tu mensaje armado. Solo falta enviarlo para confirmar disponibilidad.</p>
-          <button type="button" class="btn btn--line btn--full" data-go="1">Hacer otra cotización</button>
-        </div>
-
-        <div class="summary" aria-live="polite">
-          <span id="sumText">Elige tus fechas</span>
-          <strong id="sumTotal"></strong>
-        </div>
-      </form>
-
-      <ul class="stats" aria-label="Incluido">
-        <li><b>16</b><span>carros en flota</span></li>
-        <li><b>24/7</b><span>asistencia en vía</span></li>
-        <li><b>0</b><span>límite de kilómetros</span></li>
-      </ul>
     </section>
 
     <!-- FLOTA -->
@@ -177,7 +206,7 @@
         <div class="reqs__status" aria-live="polite">
           <div class="reqs__bar"><span id="reqsBar"></span></div>
           <p id="reqsText">Marca lo que ya tienes.</p>
-          <a class="btn btn--red" id="reqsGo" href="#inicio" hidden>Reservar ahora <i aria-hidden="true">→</i></a>
+          <a class="btn btn--main" id="reqsGo" href="#reserva" hidden>Reservar ahora <i aria-hidden="true">→</i></a>
         </div>
       </div>
     </section>
@@ -239,7 +268,7 @@
   <footer class="footer">
     <div class="wrap footer__inner">
       <p class="footer__demo"><b>Sitio de demostración.</b> Farallón Rent a Car es una marca ficticia creada para un portafolio de diseño y desarrollo web. No es una empresa real, no recibe reservas ni pagos y los datos de contacto son de ejemplo.</p>
-      <p class="footer__credit">Modelo 3D basado en <a href="https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875" target="_blank" rel="noopener">"Gourami - Luxury Saloon"</a> de <a href="https://sketchfab.com/ministephen" target="_blank" rel="noopener">Fishboe</a>, licencia <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cambios: separación en partes animables, sin emblemas ni textos, materiales ajustados y compresión Draco.</p>
+      <p class="footer__credit">Modelo 3D basado en <a href="https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875" target="_blank" rel="noopener">"Gourami - Luxury Saloon"</a> de <a href="https://sketchfab.com/ministephen" target="_blank" rel="noopener">Fishboe</a>, licencia <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cambios: sin emblemas ni textos, pintura y materiales ajustados, y render en vista lateral con las ruedas aparte.</p>
       <details class="footer__photos">
         <summary>Fotos de la flota: Wikimedia Commons</summary>
         <p>Fotos reales de cada modelo con licencia libre, sin cambios salvo el recorte y el tono en la página.</p>
