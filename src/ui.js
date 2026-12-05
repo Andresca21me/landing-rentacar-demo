@@ -1,4 +1,5 @@
 import { FLEET, TYPES, PERIOD_LABEL, WHATSAPP, money } from './data.js';
+import { PHOTOS } from './photos.js';
 
 const SILHOUETTES = {
   eco: 'M14 44h6a7 7 0 0 0 14 0h40a7 7 0 0 0 14 0h8c2 0 3-1 3-3v-7c0-3-2-5-5-6l-12-3-12-10c-2-2-4-2-7-2H40c-3 0-5 1-7 3l-9 10-8 2c-3 1-5 3-5 6v7c0 2 1 3 3 3Z',
@@ -29,7 +30,7 @@ export function initUI({ onPick } = {}) {
   // Tarjetas
   fleetEl.innerHTML = FLEET.map((c, i) => `
     <li class="car" data-type="${c.type}" style="--i:${i}">
-      <div class="car__art"><span class="car__tag">${TYPES[c.type]}</span><span class="car__n">${String(i + 1).padStart(2, '0')}</span>${svgCar(c.type)}</div>
+      <div class="car__art"><span class="car__tag">${TYPES[c.type]}</span><span class="car__n">${String(i + 1).padStart(2, '0')}</span>${PHOTOS[c.name] ? `<img src="${PHOTOS[c.name].src}" alt="" loading="lazy" decoding="async" width="500" height="300" onerror="this.remove()" />` : ''}${svgCar(c.type)}</div>
       <h3>${c.name}</h3>
       <dl class="car__specs">
         <div><dt>Caja</dt><dd>${c.trans}</dd></div>
@@ -76,6 +77,15 @@ export function initUI({ onPick } = {}) {
     const b = e.target.closest('[data-quote]');
     if (b && onPick) onPick(+b.dataset.quote);
   });
+
+  // Créditos de las fotos
+  const credits = document.getElementById('photoCredits');
+  if (credits) {
+    credits.innerHTML = FLEET.filter((c) => PHOTOS[c.name]).map((c) => {
+      const p = PHOTOS[c.name];
+      return `<li>${c.name}: <a href="${p.page}" target="_blank" rel="noopener">foto</a> de ${p.by}, <a href="${p.licUrl}" target="_blank" rel="noopener">${p.lic}</a></li>`;
+    }).join('');
+  }
 
   // Contacto
   const wa = document.getElementById('waLink');
