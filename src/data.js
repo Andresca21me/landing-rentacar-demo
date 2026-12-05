@@ -1,21 +1,21 @@
-// Flota de ejemplo (precios en COP). Tipos: eco, sedan, suv, family
+// Flota de ejemplo (precios en COP). Tipos: eco, sedan, suv, family. bags = maletas grandes aproximadas
 export const FLEET = [
-  { name: 'Kia Picanto', trans: 'Mecánico', type: 'eco', seats: 5, day: 150000, week: 980000, month: 3600000 },
-  { name: 'Nissan March', trans: 'Automático', type: 'eco', seats: 5, day: 180000, week: 1155000, month: 4500000 },
-  { name: 'Suzuki Swift', trans: 'Automático', type: 'eco', seats: 5, day: 200000, week: 1330000, month: 4990000 },
-  { name: 'Chevrolet Onix', trans: 'Automático', type: 'sedan', seats: 5, day: 200000, week: 1330000, month: 4990000 },
-  { name: 'Nissan Versa', trans: 'Automático', type: 'sedan', seats: 5, day: 200000, week: 1330000, month: 4990000 },
-  { name: 'Nissan Versa New', trans: 'Automático', type: 'sedan', seats: 5, day: 230000, week: 1505000, month: 5700000 },
-  { name: 'Mazda 3 Gama Media', trans: 'Automático', type: 'sedan', seats: 5, day: 230000, week: 1505000, month: 5700000 },
-  { name: 'Mazda 2 Sedán', trans: 'Automático', type: 'sedan', seats: 5, day: 250000, week: 1610000, month: 5700000 },
-  { name: 'Hyundai Accent', trans: 'Automático', type: 'sedan', seats: 5, day: 250000, week: 1610000, month: 5700000 },
-  { name: 'Mazda 3 Gama Alta', trans: 'Automático', type: 'sedan', seats: 5, day: 280000, week: 1890000, month: 6990000 },
-  { name: 'Suzuki Vitara', trans: 'Automático', type: 'suv', seats: 5, day: 300000, week: 1960000, month: 7800000 },
-  { name: 'Nissan Kicks', trans: 'Automático', type: 'suv', seats: 5, day: 300000, week: 1960000, month: 7800000 },
-  { name: 'Mazda CX-30', trans: 'Automático', type: 'suv', seats: 5, day: 350000, week: 2240000, month: 8100000 },
-  { name: 'Hyundai Tucson', trans: 'Automático', type: 'suv', seats: 5, day: 450000, week: 3010000, month: 10500000 },
-  { name: 'Kia Carens', trans: 'Automático', type: 'family', seats: 7, day: 380000, week: 2450000, month: 8900000 },
-  { name: 'Chevrolet Traverse', trans: 'Automático', type: 'family', seats: 8, day: 550000, week: 3500000, month: 11950000 },
+  { name: 'Kia Picanto', trans: 'Mecánico', type: 'eco', seats: 5, day: 150000, week: 980000, month: 3600000 , bags: 1 },
+  { name: 'Nissan March', trans: 'Automático', type: 'eco', seats: 5, day: 180000, week: 1155000, month: 4500000 , bags: 1 },
+  { name: 'Suzuki Swift', trans: 'Automático', type: 'eco', seats: 5, day: 200000, week: 1330000, month: 4990000 , bags: 1 },
+  { name: 'Chevrolet Onix', trans: 'Automático', type: 'sedan', seats: 5, day: 200000, week: 1330000, month: 4990000 , bags: 3 },
+  { name: 'Nissan Versa', trans: 'Automático', type: 'sedan', seats: 5, day: 200000, week: 1330000, month: 4990000 , bags: 3 },
+  { name: 'Nissan Versa New', trans: 'Automático', type: 'sedan', seats: 5, day: 230000, week: 1505000, month: 5700000 , bags: 3 },
+  { name: 'Mazda 3 Gama Media', trans: 'Automático', type: 'sedan', seats: 5, day: 230000, week: 1505000, month: 5700000 , bags: 2 },
+  { name: 'Mazda 2 Sedán', trans: 'Automático', type: 'sedan', seats: 5, day: 250000, week: 1610000, month: 5700000 , bags: 2 },
+  { name: 'Hyundai Accent', trans: 'Automático', type: 'sedan', seats: 5, day: 250000, week: 1610000, month: 5700000 , bags: 3 },
+  { name: 'Mazda 3 Gama Alta', trans: 'Automático', type: 'sedan', seats: 5, day: 280000, week: 1890000, month: 6990000 , bags: 2 },
+  { name: 'Suzuki Vitara', trans: 'Automático', type: 'suv', seats: 5, day: 300000, week: 1960000, month: 7800000 , bags: 2 },
+  { name: 'Nissan Kicks', trans: 'Automático', type: 'suv', seats: 5, day: 300000, week: 1960000, month: 7800000 , bags: 3 },
+  { name: 'Mazda CX-30', trans: 'Automático', type: 'suv', seats: 5, day: 350000, week: 2240000, month: 8100000 , bags: 2 },
+  { name: 'Hyundai Tucson', trans: 'Automático', type: 'suv', seats: 5, day: 450000, week: 3010000, month: 10500000 , bags: 4 },
+  { name: 'Kia Carens', trans: 'Automático', type: 'family', seats: 7, day: 380000, week: 2450000, month: 8900000 , bags: 3 },
+  { name: 'Chevrolet Traverse', trans: 'Automático', type: 'family', seats: 8, day: 550000, week: 3500000, month: 11950000 , bags: 5 },
 ];
 
 export const TYPES = {

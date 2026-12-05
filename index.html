@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Farallón Rent a Car · Alquiler de carros en Cali (demo)</title>
   <meta name="description" content="Demo de portafolio: landing de una arrendadora de carros ficticia en Cali, donde el carro es el escenario de la reserva." />
-  <meta name="theme-color" content="#020305" />
+  <meta name="theme-color" content="#f5f2ec" />
   <meta name="robots" content="noindex" />
-  <link rel="preload" as="image" href="/stage/front-off.webp" />
-  <link rel="preload" as="image" href="/stage/front-off-car.webp" />
+  <link rel="preload" as="image" href="/car/azul/00.webp" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
@@ -30,24 +29,34 @@
   <main>
     <!-- RESERVA: el carro es el escenario del cotizador -->
     <section class="stage" id="inicio" aria-label="Reserva tu carro" data-step="1" data-lights="off">
-      <div class="stage__bg" aria-hidden="true">
-        <div class="stage__frame">
-          <img class="shot" data-shot="front-off" src="/stage/front-off.webp" alt="" />
-          <img class="shot" data-shot="front" src="/stage/front.webp" alt="" />
-          <img class="shot" data-shot="side" src="/stage/side.webp" alt="" loading="lazy" />
-          <img class="shot" data-shot="rear" src="/stage/rear.webp" alt="" loading="lazy" />
-          <img class="shot" data-shot="exit" src="/stage/exit.webp" alt="" loading="lazy" />
-          <div class="stage__slash"></div>
-          <p class="stage__word">Farallón</p>
-          <img class="shot shot--car" data-shot="front-off" src="/stage/front-off-car.webp" alt="" />
-          <img class="shot shot--car" data-shot="front" src="/stage/front-car.webp" alt="" />
-        </div>
-        <div class="stage__shade"></div>
-      </div>
-
       <div class="stage__copy">
         <p class="kicker"><span>Alquiler de carros</span><span>Cali, Colombia</span></p>
         <h1>Rueda tranquilo.<br /><em>Nosotros ponemos el carro.</em></h1>
+        <ul class="trust" aria-label="Incluido en todos los alquileres">
+          <li>Seguro todo riesgo</li>
+          <li>Asistencia 24/7</li>
+          <li>Kilometraje libre</li>
+        </ul>
+      </div>
+
+      <div class="viewer" id="viewer">
+        <p class="viewer__word" aria-hidden="true">Farallón</p>
+        <svg class="viewer__ridge" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 220V168l70-22 46 10 64-48 38 20 58-66 34 24 46-52 40 34 52-30 58 52 50-18 66 44 70-14 84 32 74-10 50 16v86Z" />
+        </svg>
+        <div class="viewer__stage" id="viewerStage" tabindex="0" role="img" aria-label="Sedán de muestra. Arrástralo o usa las flechas del teclado para girarlo.">
+          <img id="carImg" src="/car/azul/00.webp" alt="" width="1100" height="415" draggable="false" />
+        </div>
+        <div class="viewer__ui">
+          <div class="swatches" role="radiogroup" aria-label="Color del carro" id="swatches">
+            <button type="button" role="radio" aria-checked="true" data-color="azul" style="--c: #243a54" aria-label="Azul"></button>
+            <button type="button" role="radio" aria-checked="false" data-color="rojo" style="--c: #c42024" aria-label="Rojo"></button>
+            <button type="button" role="radio" aria-checked="false" data-color="blanco" style="--c: #ecece8" aria-label="Blanco"></button>
+            <button type="button" role="radio" aria-checked="false" data-color="plata" style="--c: #a7abb0" aria-label="Plata"></button>
+            <span class="swatches__name" id="swatchName">Azul</span>
+          </div>
+          <p class="viewer__hint"><i aria-hidden="true">⟲</i> Arrastra para girarlo</p>
+        </div>
       </div>
 
       <form class="panel" id="booking" novalidate>
@@ -120,11 +129,24 @@
           <p class="eyebrow"><b>02</b>La flota</p>
           <h2 id="flota-title">Elige tu <em>carro</em></h2>
           <p class="muted">Todos con kilometraje libre, seguro todo riesgo y asistencia 24/7. Precios en pesos colombianos.</p>
-          <p class="fleet-hint" aria-hidden="true">Desliza para ver más <i>→</i></p>
         </header>
 
+        <div class="fit" id="fit">
+          <div class="fit__q">
+            <span class="fit__label">¿Cuántos van?</span>
+            <div class="stepper"><button type="button" data-fit="people" data-d="-1" aria-label="Una persona menos">−</button><output id="fitPeople">2</output><button type="button" data-fit="people" data-d="1" aria-label="Una persona más">+</button></div>
+            <div class="fit__icons" id="fitPeopleIcons" aria-hidden="true"></div>
+          </div>
+          <div class="fit__q">
+            <span class="fit__label">¿Cuántas maletas grandes?</span>
+            <div class="stepper"><button type="button" data-fit="bags" data-d="-1" aria-label="Una maleta menos">−</button><output id="fitBags">2</output><button type="button" data-fit="bags" data-d="1" aria-label="Una maleta más">+</button></div>
+            <div class="fit__icons" id="fitBagIcons" aria-hidden="true"></div>
+          </div>
+          <p class="fit__result" id="fitResult" aria-live="polite"></p>
+        </div>
+
         <div class="fleet-tools">
-          <div class="chips" role="group" aria-label="Filtrar por tipo" id="filters"></div>
+          <p class="fleet-hint" aria-hidden="true">Desliza para ver más <i>→</i></p>
           <div class="seg" role="radiogroup" aria-label="Tarifa" id="period">
             <button role="radio" aria-checked="true" data-period="day">Día</button>
             <button role="radio" aria-checked="false" data-period="week">Semana</button>
@@ -141,16 +163,22 @@
       <div class="wrap">
         <header class="section__head">
           <p class="eyebrow"><b>03</b>Requisitos</p>
-          <h2 id="req-title">Lo que necesitas <em>para alquilar</em></h2>
+          <h2 id="req-title">¿Ya tienes <em>todo listo?</em></h2>
+          <p class="muted">Marca lo que ya tienes a la mano.</p>
         </header>
-        <ol class="reqs">
-          <li><b>Documento de identidad</b><span>Cédula, o pasaporte si eres extranjero.</span></li>
-          <li><b>Licencia de conducción</b><span>Vigente, colombiana, de tu país o internacional.</span></li>
-          <li><b>Tarjeta de crédito</b><span>Con cupo mínimo de $1.500.000 para la garantía con voucher. Varía según el vehículo.</span></li>
-          <li><b>Dirección y correo</b><span>Dirección de residencia o estadía y correo electrónico.</span></li>
-          <li><b>Referencias</b><span>Personales o familiares.</span></li>
-          <li><b>Itinerario del viaje</b><span>A dónde vas y por cuánto tiempo.</span></li>
+        <ol class="reqs" id="reqs">
+          <li><label><input type="checkbox" /><span class="reqs__box" aria-hidden="true"></span><b>Documento de identidad</b><span>Cédula, o pasaporte si eres extranjero.</span></label></li>
+          <li><label><input type="checkbox" /><span class="reqs__box" aria-hidden="true"></span><b>Licencia de conducción</b><span>Vigente, colombiana, de tu país o internacional.</span></label></li>
+          <li><label><input type="checkbox" /><span class="reqs__box" aria-hidden="true"></span><b>Tarjeta de crédito</b><span>Con cupo mínimo de $1.500.000 para la garantía con voucher. Varía según el vehículo.</span></label></li>
+          <li><label><input type="checkbox" /><span class="reqs__box" aria-hidden="true"></span><b>Dirección y correo</b><span>Dirección de residencia o estadía y correo electrónico.</span></label></li>
+          <li><label><input type="checkbox" /><span class="reqs__box" aria-hidden="true"></span><b>Referencias</b><span>Personales o familiares.</span></label></li>
+          <li><label><input type="checkbox" /><span class="reqs__box" aria-hidden="true"></span><b>Itinerario del viaje</b><span>A dónde vas y por cuánto tiempo.</span></label></li>
         </ol>
+        <div class="reqs__status" aria-live="polite">
+          <div class="reqs__bar"><span id="reqsBar"></span></div>
+          <p id="reqsText">Marca lo que ya tienes.</p>
+          <a class="btn btn--red" id="reqsGo" href="#inicio" hidden>Reservar ahora <i aria-hidden="true">→</i></a>
+        </div>
       </div>
     </section>
 

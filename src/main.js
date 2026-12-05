@@ -6,8 +6,10 @@ import '@fontsource/jetbrains-mono/500.css';
 import './style.css';
 import { initUI } from './ui.js';
 import { initBooking } from './booking.js';
+import { initViewer } from './viewer.js';
 
-const booking = initBooking();
+const viewer = initViewer();
+const booking = initBooking({ onStep: (s) => viewer.step(s) });
 initUI({ onPick: (i) => booking.pick(i) });
 
 // Barra de navegación: fondo sólido al salir de la primera pantalla

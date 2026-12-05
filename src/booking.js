@@ -9,7 +9,7 @@ const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOSt
  * La reserva es la página: tres pasos sobre el carro. Cada paso cambia la toma
  * (frente, lateral, trasera) con una transición de duración fija.
  */
-export function initBooking() {
+export function initBooking({ onStep } = {}) {
   const stage = $('#inicio');
   const form = $('#booking');
   const qFrom = $('#qFrom'), qTo = $('#qTo'), qName = $('#qName'), qError = $('#qError');
@@ -77,6 +77,7 @@ export function initBooking() {
     if (step > 1) lightsOn();
     state.step = step;
     stage.dataset.step = step;
+    if (onStep) onStep(step);
     $$('.step', form).forEach((p) => { p.hidden = +p.dataset.panel !== step; });
     render();
     // en celular la toma queda arriba del panel: al cambiar de paso, subir para verla
