@@ -377,6 +377,7 @@ details p { color: var(--muted); padding: 0 40px 24px 0; max-width: 62ch; }
 }
 @media (max-width: 760px) {
   body { font-size: 16px; }
+  .section { padding: 64px 0; }
   .nav { height: 62px; }
   .nav__links { display: none; }
   .fleet-tools { flex-direction: column; align-items: stretch; }
