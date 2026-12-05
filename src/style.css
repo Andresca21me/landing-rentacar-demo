@@ -104,7 +104,8 @@ p { margin: 0; }
 }
 .nav--solid { background: rgba(244, 248, 253, 0.95); border-bottom-color: var(--line); }
 .brand { font-family: var(--display); display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: var(--dw); font-stretch: var(--ds); text-transform: uppercase; letter-spacing: 0.01em; font-size: 1.35rem; line-height: 1; }
-.brand__mark { width: 30px; height: 30px; color: var(--text); }
+.brand__mark { width: 32px; height: 32px; color: var(--brand); }
+.brand b { color: var(--brand); font-weight: inherit; }
 .brand small { display: block; font-family: var(--mono); font-size: 0.6rem; font-weight: 400; letter-spacing: 0.16em; color: var(--muted); margin-top: 3px; }
 .nav__links { display: flex; gap: 30px; }
 .nav__links a { text-decoration: none; color: var(--muted); font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
@@ -273,7 +274,7 @@ details p { color: var(--muted); padding: 0 40px 24px 0; max-width: 62ch; }
 
 /* Pie */
 .footer { border-top: 1px solid var(--line); padding: 48px 0 0; background: var(--bg-2); font-size: 0.86rem; overflow: hidden; }
-.footer__word { font-family: var(--display); margin: 40px 0 0; padding-top: 0.12em; text-align: center; font-size: var(--fword, 27.5vw); line-height: 0.74; font-weight: var(--dw); font-stretch: var(--ds); text-transform: uppercase; letter-spacing: var(--dtrack); white-space: nowrap; background: linear-gradient(180deg, #d5e2f3, var(--bg-2) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; margin-bottom: -0.06em; }
+.footer__word { font-family: var(--display); margin: 40px 0 0; padding-top: 0.12em; text-align: center; font-size: var(--fword, 25vw); line-height: 0.74; font-weight: var(--dw); font-stretch: var(--ds); text-transform: uppercase; letter-spacing: var(--dtrack); white-space: nowrap; background: linear-gradient(180deg, #d5e2f3, var(--bg-2) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; margin-bottom: -0.06em; }
 .footer__inner { display: grid; gap: 16px; max-width: 860px; margin-left: max(24px, (100% - 1200px) / 2); }
 .footer__demo { color: #34475c; border-left: 2px solid var(--blue); padding-left: 14px; }
 .footer__credit { color: var(--muted); }
