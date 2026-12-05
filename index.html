@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#020305" />
   <meta name="robots" content="noindex" />
   <link rel="preload" as="image" href="/stage/front-off.webp" />
+  <link rel="preload" as="image" href="/stage/front-off-car.webp" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
@@ -30,24 +31,30 @@
     <!-- RESERVA: el carro es el escenario del cotizador -->
     <section class="stage" id="inicio" aria-label="Reserva tu carro" data-step="1" data-lights="off">
       <div class="stage__bg" aria-hidden="true">
-        <img class="shot" data-shot="front-off" src="/stage/front-off.webp" alt="" />
-        <img class="shot" data-shot="front" src="/stage/front.webp" alt="" />
-        <img class="shot" data-shot="side" src="/stage/side.webp" alt="" loading="lazy" />
-        <img class="shot" data-shot="rear" src="/stage/rear.webp" alt="" loading="lazy" />
-        <img class="shot" data-shot="exit" src="/stage/exit.webp" alt="" loading="lazy" />
+        <div class="stage__frame">
+          <img class="shot" data-shot="front-off" src="/stage/front-off.webp" alt="" />
+          <img class="shot" data-shot="front" src="/stage/front.webp" alt="" />
+          <img class="shot" data-shot="side" src="/stage/side.webp" alt="" loading="lazy" />
+          <img class="shot" data-shot="rear" src="/stage/rear.webp" alt="" loading="lazy" />
+          <img class="shot" data-shot="exit" src="/stage/exit.webp" alt="" loading="lazy" />
+          <div class="stage__slash"></div>
+          <p class="stage__word">Farallón</p>
+          <img class="shot shot--car" data-shot="front-off" src="/stage/front-off-car.webp" alt="" />
+          <img class="shot shot--car" data-shot="front" src="/stage/front-car.webp" alt="" />
+        </div>
         <div class="stage__shade"></div>
       </div>
 
       <div class="stage__copy">
-        <p class="eyebrow">Alquiler de carros en Cali</p>
+        <p class="kicker"><span>Alquiler de carros</span><span>Cali, Colombia</span></p>
         <h1>Rueda tranquilo.<br /><em>Nosotros ponemos el carro.</em></h1>
       </div>
 
       <form class="panel" id="booking" novalidate>
         <ol class="steps" aria-label="Pasos de la reserva">
-          <li><button type="button" data-go="1"><b>01</b> Fechas</button></li>
-          <li><button type="button" data-go="2"><b>02</b> Carro</button></li>
-          <li><button type="button" data-go="3"><b>03</b> Entrega</button></li>
+          <li><button type="button" data-go="1"><b>01</b>Fechas</button></li>
+          <li><button type="button" data-go="2"><b>02</b>Carro</button></li>
+          <li><button type="button" data-go="3"><b>03</b>Entrega</button></li>
         </ol>
 
         <fieldset class="step" data-panel="1">
@@ -61,14 +68,14 @@
             <label class="field"><span>Recogida</span><input type="date" id="qFrom" required /></label>
             <label class="field"><span>Devolución</span><input type="date" id="qTo" required /></label>
           </div>
-          <button type="button" class="btn btn--red btn--full" data-next>Continuar</button>
+          <button type="button" class="btn btn--red btn--full" data-next>Continuar <i aria-hidden="true">→</i></button>
         </fieldset>
 
         <fieldset class="step" data-panel="2" hidden>
           <legend>¿Qué carro quieres?</legend>
           <div class="chips" role="group" aria-label="Tipo de carro" id="bTypes"></div>
           <ul class="picks" id="bCars"></ul>
-          <button type="button" class="btn btn--red btn--full" data-next>Continuar</button>
+          <button type="button" class="btn btn--red btn--full" data-next>Continuar <i aria-hidden="true">→</i></button>
         </fieldset>
 
         <fieldset class="step" data-panel="3" hidden>
@@ -99,10 +106,10 @@
         </div>
       </form>
 
-      <ul class="perks" aria-label="Incluido">
-        <li>Kilometraje libre</li>
-        <li>Servicio 24/7</li>
-        <li>Entrega en aeropuerto</li>
+      <ul class="stats" aria-label="Incluido">
+        <li><b>16</b><span>carros en flota</span></li>
+        <li><b>24/7</b><span>asistencia en vía</span></li>
+        <li><b>0</b><span>límite de kilómetros</span></li>
       </ul>
     </section>
 
@@ -110,8 +117,8 @@
     <section class="section" id="flota" aria-labelledby="flota-title">
       <div class="wrap">
         <header class="section__head">
-          <p class="eyebrow">La flota</p>
-          <h2 id="flota-title">Elige tu carro</h2>
+          <p class="eyebrow"><b>02</b>La flota</p>
+          <h2 id="flota-title">Elige tu <em>carro</em></h2>
           <p class="muted">Todos con kilometraje libre, seguro todo riesgo y asistencia 24/7. Precios en pesos colombianos.</p>
         </header>
 
@@ -132,8 +139,8 @@
     <section class="section" id="requisitos" aria-labelledby="req-title">
       <div class="wrap">
         <header class="section__head">
-          <p class="eyebrow">Requisitos</p>
-          <h2 id="req-title">Lo que necesitas para alquilar</h2>
+          <p class="eyebrow"><b>03</b>Requisitos</p>
+          <h2 id="req-title">Lo que necesitas <em>para alquilar</em></h2>
         </header>
         <ol class="reqs">
           <li><b>Documento de identidad</b><span>Cédula, o pasaporte si eres extranjero.</span></li>
@@ -150,8 +157,8 @@
     <section class="section" id="faq" aria-labelledby="faq-title">
       <div class="wrap faq">
         <header class="section__head">
-          <p class="eyebrow">Preguntas frecuentes</p>
-          <h2 id="faq-title">Antes de arrancar</h2>
+          <p class="eyebrow"><b>04</b>Preguntas frecuentes</p>
+          <h2 id="faq-title">Antes de <em>arrancar</em></h2>
         </header>
         <div class="faq__list">
           <details>
@@ -186,8 +193,8 @@
     <section class="section section--contact" id="contacto" aria-labelledby="contacto-title">
       <div class="wrap contact">
         <div>
-          <p class="eyebrow">Contacto</p>
-          <h2 id="contacto-title">Escríbenos a cualquier hora</h2>
+          <p class="eyebrow"><b>05</b>Contacto</p>
+          <h2 id="contacto-title">Escríbenos a <em>cualquier hora</em></h2>
           <p class="muted">Respondemos por WhatsApp las 24 horas. Si ya sabes qué carro quieres, arma tu reserva arriba y llega con todo listo.</p>
         </div>
         <ul class="contact__list">
@@ -206,6 +213,7 @@
       <p class="footer__credit">Modelo 3D basado en <a href="https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875" target="_blank" rel="noopener">"Gourami - Luxury Saloon"</a> de <a href="https://sketchfab.com/ministephen" target="_blank" rel="noopener">Fishboe</a>, licencia <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cambios: separación en partes animables, sin emblemas ni textos, materiales ajustados y compresión Draco.</p>
       <p class="muted">© <span id="year"></span> Demo de portafolio.</p>
     </div>
+    <p class="footer__word" aria-hidden="true">Farallón</p>
   </footer>
 
   <script type="module" src="/src/main.js"></script>

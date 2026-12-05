@@ -29,11 +29,17 @@ export function initUI({ onPick } = {}) {
   // Tarjetas
   fleetEl.innerHTML = FLEET.map((c, i) => `
     <li class="car" data-type="${c.type}" style="--i:${i}">
-      <div class="car__art">${svgCar(c.type)}<span class="car__tag">${TYPES[c.type]}</span></div>
+      <div class="car__art"><span class="car__tag">${TYPES[c.type]}</span><span class="car__n">${String(i + 1).padStart(2, '0')}</span>${svgCar(c.type)}</div>
       <h3>${c.name}</h3>
-      <p class="car__meta"><span>${c.trans}</span><span>${c.seats} puestos</span><span>KM libre</span></p>
-      <p class="car__price"><strong data-price>${money(c.day)}</strong> <small data-per>${PERIOD_LABEL.day}</small></p>
-      <button class="btn btn--line btn--full" data-quote="${i}">Reservar este carro</button>
+      <dl class="car__specs">
+        <div><dt>Caja</dt><dd>${c.trans}</dd></div>
+        <div><dt>Puestos</dt><dd>${c.seats}</dd></div>
+        <div><dt>Km</dt><dd>Libre</dd></div>
+      </dl>
+      <div class="car__foot">
+        <p class="car__price"><strong data-price>${money(c.day)}</strong><small data-per>${PERIOD_LABEL.day}</small></p>
+        <button class="car__go" data-quote="${i}">Reservar <i aria-hidden="true">→</i></button>
+      </div>
     </li>`).join('');
 
   const cards = [...fleetEl.children];

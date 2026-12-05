@@ -1,4 +1,6 @@
-import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import './style.css';
 import { initUI } from './ui.js';
 import { initBooking } from './booking.js';
