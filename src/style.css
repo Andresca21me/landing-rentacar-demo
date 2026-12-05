@@ -6,17 +6,18 @@
   --line: rgba(24, 52, 92, 0.13);
   --line-2: rgba(24, 52, 92, 0.26);
   --text: #20303c;
-  --ink: #12263d;
+  --ink: #132c47;
   --muted: #56687c;
   --cold: #20303c;
-  --blue: #1f5fd1;
-  --blue-2: #184cab;
-  --blue-soft: rgba(31, 95, 209, 0.1);
-  --yellow: #ffda1f;
-  --yellow-2: #f3cb00;
+  --blue: #2c4cc4;
+  --blue-2: #2039a0;
+  --blue-soft: rgba(44, 76, 196, 0.1);
+  --yellow: #fbdb48;
+  --yellow-2: #efc92a;
+  /* azules y amarillo tomados de colautosrentacar.com: logo #1c446c, títulos #2c4cc4, línea amarilla #fbdb48 */
   /* rampa del paisaje ilustrado, de lejos (claro) a cerca (oscuro) */
-  --f1: #cfe0f3; --f2: #aac7e8; --f3: #84abd9; --f4: #5687c7; --f5: #3063a9; --f6: #173b6c; --wa: #6fa3dc;
-  --sky-a: #bcd8f5; --sky-b: #eaf4fd; --road-c: #14263a;
+  --f1: #cddff1; --f2: #a6c4e3; --f3: #7ba5d1; --f4: #4c7fb5; --f5: #2c5c8f; --f6: #1c446c; --wa: #6a9fd6;
+  --sky-a: #bcd6f1; --sky-b: #eaf3fc; --road-c: #12304f; --brand: #1c446c;
   --shadow: 0 24px 60px -32px rgba(18, 38, 61, 0.5);
   --radius: 4px;
   /* tipografía: Antonio (títulos) + Instrument Serif itálica (acentos) + Schibsted Grotesk (texto) + JetBrains Mono (etiquetas) */
@@ -89,7 +90,7 @@ p { margin: 0; }
 .btn--ghost { border-color: var(--line-2); background: rgba(255, 255, 255, 0.6); }
 .btn--ghost:hover { border-color: var(--cold); }
 .btn--line { border-color: var(--line-2); background: transparent; }
-.btn--line:hover { border-color: var(--blue); background: rgba(31, 95, 209, 0.08); }
+.btn--line:hover { border-color: var(--blue); background: rgba(44, 76, 196, 0.08); }
 .btn--full { width: 100%; }
 .btn--full:has(> i) { justify-content: space-between; }
 
@@ -111,7 +112,7 @@ p { margin: 0; }
 
 .trust { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; padding: 0; font-size: 0.9rem; color: var(--text); }
 .trust li { display: flex; align-items: center; gap: 8px; }
-.trust li::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--text) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23ffda1f' stroke-width='2'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.trust li::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--text) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fbdb48' stroke-width='2'/%3E%3C/svg%3E") center / 100% no-repeat; }
 
 
 .panel {
@@ -144,14 +145,14 @@ p { margin: 0; }
 .pick__price b { font-family: var(--display); font-stretch: var(--ds); font-size: 1.05rem; }
 .pick__price { text-align: right; white-space: nowrap; }
 .pick:hover { border-color: var(--line-2); }
-.pick[aria-pressed='true'] { border-color: var(--blue); background: rgba(31, 95, 209, 0.1); }
+.pick[aria-pressed='true'] { border-color: var(--blue); background: rgba(44, 76, 196, 0.1); }
 .places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .place {
   text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 12px; min-height: 76px;
   display: grid; gap: 2px; align-content: start; transition: border-color 0.2s, background 0.2s;
 }
 .place span { color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
-.place[aria-pressed='true'] { border-color: var(--blue); background: rgba(31, 95, 209, 0.1); }
+.place[aria-pressed='true'] { border-color: var(--blue); background: rgba(44, 76, 196, 0.1); }
 .summary { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); min-height: 46px; }
 .summary strong { font-family: var(--display); color: var(--text); font-size: 2rem; font-weight: var(--dw); font-stretch: var(--ds); line-height: 1; white-space: nowrap; }
 
@@ -207,7 +208,7 @@ p { margin: 0; }
   position: relative; height: auto; aspect-ratio: 5 / 3; margin: 0 0 4px; overflow: hidden; display: grid; place-items: center;
   background: var(--bg-2);
 }
-.car__art::before { content: ''; position: absolute; left: 58%; top: -20%; width: 16%; height: 140%; transform: skewX(-22deg); background: linear-gradient(180deg, transparent, rgba(31, 95, 209, 0.55) 45%, transparent 85%); opacity: 0.5; transition: opacity 0.4s, transform 0.6s var(--ease); }
+.car__art::before { content: ''; position: absolute; left: 58%; top: -20%; width: 16%; height: 140%; transform: skewX(-22deg); background: linear-gradient(180deg, transparent, rgba(44, 76, 196, 0.55) 45%, transparent 85%); opacity: 0.5; transition: opacity 0.4s, transform 0.6s var(--ease); }
 .car:hover .car__art::before { opacity: 1; transform: skewX(-22deg) translateX(-30%); }
 .car__art::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: 24px; height: 1px; background: linear-gradient(90deg, transparent, var(--line-2), transparent); }
 .car__art img {
@@ -262,7 +263,7 @@ details[open] summary::before { transform: rotate(0); }
 details p { color: var(--muted); padding: 0 40px 24px 0; max-width: 62ch; }
 
 /* Contacto */
-.section--contact { background: radial-gradient(50% 80% at 10% 100%, rgba(31, 95, 209, 0.1), transparent 70%), var(--bg); }
+.section--contact { background: radial-gradient(50% 80% at 10% 100%, rgba(44, 76, 196, 0.1), transparent 70%), var(--bg); }
 .contact { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: end; }
 .contact h2 { margin-bottom: 18px; }
 .contact__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
@@ -421,7 +422,7 @@ h1 em, h2 em { color: var(--blue); }
 .set__sun {
   position: absolute; left: var(--sun-x, 56%); bottom: calc(var(--road) + var(--th) * var(--sun-y, 0.9));
   width: calc(var(--th) * 0.17); aspect-ratio: 1; border-radius: 50%; background: var(--yellow);
-  box-shadow: 0 0 0 calc(var(--th) * 0.035) rgba(255, 218, 31, 0.22), 0 0 0 calc(var(--th) * 0.085) rgba(255, 218, 31, 0.1);
+  box-shadow: 0 0 0 calc(var(--th) * 0.035) rgba(251, 219, 72, 0.22), 0 0 0 calc(var(--th) * 0.085) rgba(251, 219, 72, 0.1);
 }
 .layer {
   position: absolute; left: 0; bottom: calc(var(--road) - 1px); height: var(--th); width: calc(var(--th) * 12);
@@ -438,9 +439,9 @@ h1 em, h2 em { color: var(--blue); }
 .w { fill: #fff; } .y { fill: var(--yellow); } .wa { fill: var(--wa); }
 .s-f4, .s-f5, .s-f6, .s-w { fill: none; }
 .s-f4 { stroke: var(--f4); } .s-f5 { stroke: var(--f5); } .s-f6 { stroke: var(--f6); } .s-w { stroke: #fff; }
-.set[data-dest='calima'] { --sky-a: #a9d3f6; --sky-b: #e9f6ff; --wa: #64a6e4; --sun-x: 58%; --sun-y: 1; }
+.set[data-dest='calima'] { --sky-a: #a9d3f6; --sky-b: #e9f6ff; --wa: #5f9cd8; --sun-x: 58%; --sun-y: 1; }
 .set[data-dest='eje'] { --sky-a: #c6d7ec; --sky-b: #f1f6fb; --sun-x: 53%; --sun-y: 0.84; }
-.set[data-dest='pacifico'] { --sky-a: #9cc5f1; --sky-b: #e2f1fc; --wa: #5b99dc; --sun-x: 55%; --sun-y: 0.5; }
+.set[data-dest='pacifico'] { --sky-a: #9cc5f1; --sky-b: #e2f1fc; --wa: #5590cf; --sun-x: 55%; --sun-y: 0.5; }
 .set[data-dest='popayan'] { --sky-a: #bcd4f2; --sky-b: #f3f8fd; --sun-x: 57%; --sun-y: 0.95; }
 
 /* vía */
@@ -586,7 +587,7 @@ h1 em, h2 em { color: var(--blue); }
 }
 
 /* la reserva va sobre el azul oscuro de la vía: la portada desemboca en ella */
-.reserva { background: var(--road-c); color: #fff; padding: clamp(64px, 8vw, 104px) 0; }
+.reserva { background: var(--brand); color: #fff; padding: clamp(64px, 8vw, 104px) 0; }
 .reserva h2 { color: #fff; }
 .reserva h2 em { color: var(--yellow); }
 .reserva .muted, .reserva .eyebrow { color: #a9bdd4; }
